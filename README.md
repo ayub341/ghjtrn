@@ -1,5 +1,8 @@
 # Тропа — сервис поиска и бронирования туров
 
+[![CI](https://github.com/ayub341/ghjtrn/actions/workflows/ci.yml/badge.svg)](https://github.com/ayub341/ghjtrn/actions/workflows/ci.yml)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ayub341/ghjtrn)
+
 Учебный full-stack проект, сделанный по макетам Figma. Пользователь ищет тур, сравнивает
 варианты, бронирует поездку и управляет бронированиями в личном кабинете.
 
@@ -74,7 +77,7 @@ npm start
 | `npm run typecheck` | Проверка типов TypeScript |
 | `npm run lint` | Проверка кода ESLint |
 | `npm test` | Unit-тесты правил (цены, даты, проверка форм) |
-| `npm run test:e2e` | Сквозные тесты в браузере (первый раз: `npx playwright install chromium`) |
+| `npm run test:e2e` | Сквозные тесты в браузере, включая матрицу из 15 устройств (первый раз: `npx playwright install chromium`) |
 | `npm run db:reset` | Удалить базу — при следующем запуске создастся заново с исходными турами |
 
 ### Как попробовать
@@ -82,6 +85,47 @@ npm start
 2. Откройте тур, выберите дату и состав, нажмите «Забронировать».
 3. После брони откройте «Учебная почта» в подвале — там письмо-подтверждение.
 4. В «Кабинете» оплатите, перенесите даты или отмените бронь.
+
+## Публикация в интернете (Render)
+
+Сайт — это Node.js-сервер с базой SQLite, поэтому ему нужен хостинг, который запускает
+постоянный процесс. Проект готов к [Render](https://render.com): файл `render.yaml`
+описывает сервис, `Dockerfile` — сборку. Переменных окружения и секретов задавать не нужно.
+
+1. Зарегистрируйтесь на render.com (можно через GitHub) — бесплатно.
+2. Нажмите кнопку **Deploy to Render** вверху этого README
+   (или Dashboard → **New → Blueprint** → репозиторий `ayub341/ghjtrn`).
+3. Нажмите **Apply**. Сборка занимает 3–6 минут.
+4. Render выдаст адрес вида `https://tropa-xxxx.onrender.com` с HTTPS — он открывается
+   с любого устройства. Каждый `git push` в `main` публикуется автоматически.
+
+Особенности бесплатного плана Render:
+- после 15 минут без посетителей сервис «засыпает», первое открытие занимает ~50 секунд;
+- диск временный: при перезапуске аккаунты и брони сбрасываются (туры создаются заново).
+  Для постоянного хранения — план Starter и диск (инструкция в комментариях `render.yaml`).
+
+### Docker (любой сервер)
+
+```bash
+docker build -t tropa .
+```
+
+```bash
+docker run -p 3000:3000 -v tropa-data:/app/data tropa
+```
+
+### Проверка опубликованного сайта автотестами
+
+```bash
+E2E_BASE_URL=https://tropa-xxxx.onrender.com npm run test:e2e
+```
+
+## Автоматические проверки (GitHub Actions)
+
+При каждом push в `main` GitHub запускает `.github/workflows/ci.yml`:
+- типы TypeScript, ESLint, unit-тесты, все e2e-сценарии в Chromium;
+- все e2e-сценарии и матрица iPhone / Android / iPad в **WebKit** — движке Safari;
+- сборку Docker-образа и проверку, что контейнер отвечает.
 
 ## Структура проекта
 
