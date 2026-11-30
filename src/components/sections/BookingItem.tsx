@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { cancelBookingAction, changeDateAction, payBookingAction } from "@/app/actions/booking";
 import type { FormState } from "@/lib/validation";
 import { Alert, Select } from "@/components/ui/Field";
@@ -34,6 +34,11 @@ export function BookingItem({ b }: { b: BookingView }) {
   const [dateState, dateAction] = useActionState<FormState, FormData>(changeDateAction, {});
   const [cancelState, cancelAction] = useActionState<FormState, FormData>(cancelBookingAction, {});
   const feedback = [payState, dateState, cancelState].find((s) => s.message);
+
+  // После успешного действия закрываем панель изменения дат / отмены
+  useEffect(() => {
+    if (dateState.ok || cancelState.ok) setMode("idle");
+  }, [dateState, cancelState]);
 
   const badge = b.status === "cancelled"
     ? "bg-surface text-muted"

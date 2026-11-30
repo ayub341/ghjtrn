@@ -16,7 +16,11 @@ type Props = {
   defaults: { date: string; adults: number; children: number; name: string; email: string; phone: string };
 };
 
-/** Форма оформления брони. Сумма пересчитывается в браузере для наглядности и ещё раз — на сервере. */
+/**
+ * Форма оформления брони. Сумма пересчитывается в браузере для наглядности и ещё раз — на сервере.
+ * Поля неуправляемые (defaultValue): после ошибки React 19 сбрасывает форму к значениям
+ * по умолчанию, а ими становятся последние отправленные значения — ничего не теряется.
+ */
 export function CheckoutForm({ tour, departures, defaults }: Props) {
   const [state, action] = useActionState<FormState, FormData>(createBookingAction, {});
   const v = state.values ?? {};
@@ -39,21 +43,21 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <Field label="Дата вылета" name="date" error={e.date} className="sm:col-span-3">
               {(p) => (
-                <Select {...p} name="date" value={date} onChange={(ev) => setDate(ev.target.value)}>
+                <Select {...p} name="date" defaultValue={v.date ?? defaults.date} onChange={(ev) => setDate(ev.target.value)}>
                   {departures.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
                 </Select>
               )}
             </Field>
             <Field label="Взрослые" name="adults" error={e.adults}>
               {(p) => (
-                <Select {...p} name="adults" value={adults} onChange={(ev) => setAdults(Number(ev.target.value))}>
+                <Select {...p} name="adults" defaultValue={v.adults ?? defaults.adults} onChange={(ev) => setAdults(Number(ev.target.value))}>
                   {Array.from({ length: MAX_ADULTS }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
                 </Select>
               )}
             </Field>
             <Field label="Дети 2–11 лет" name="children" error={e.children} hint="70 % стоимости">
               {(p) => (
-                <Select {...p} name="children" value={children} onChange={(ev) => setChildren(Number(ev.target.value))}>
+                <Select {...p} name="children" defaultValue={v.children ?? defaults.children} onChange={(ev) => setChildren(Number(ev.target.value))}>
                   {Array.from({ length: MAX_CHILDREN + 1 }, (_, i) => i).map((n) => <option key={n} value={n}>{n}</option>)}
                 </Select>
               )}
@@ -89,7 +93,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
               { value: "later", title: "Оплатить позже", text: "Бронь сохранится, оплатить можно в личном кабинете до вылета." },
             ].map((o) => (
               <label key={o.value} className="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-brand-700 has-[:checked]:bg-brand-100">
-                <input type="radio" name="payment" value={o.value} checked={payment === o.value} onChange={() => setPayment(o.value)} className="mt-1 size-5 accent-brand-700" />
+                <input type="radio" name="payment" value={o.value} defaultChecked={(v.payment ?? "now") === o.value} onChange={() => setPayment(o.value)} className="mt-1 size-5 accent-brand-700" />
                 <span>
                   <span className="block font-semibold">{o.title}</span>
                   <span className="mt-1 block text-[14px] text-muted">{o.text}</span>
@@ -99,7 +103,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
           </fieldset>
           {e.payment && <p id="payment-error" className="mt-2 text-[13px] text-danger">{e.payment}</p>}
           <div className="mt-4">
-            <Checkbox name="agree" label={<>Принимаю <Link href="/terms" className="font-semibold text-brand-700 underline" target="_blank">условия бронирования</Link></>} />
+            <Checkbox name="agree" defaultChecked={v.agree === "on"} label={<>Принимаю <Link href="/terms" className="font-semibold text-brand-700 underline" target="_blank">условия бронирования</Link></>} />
             {e.agree && <p className="text-[13px] font-medium text-danger" role="alert">{e.agree}</p>}
           </div>
         </section>

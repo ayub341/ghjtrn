@@ -9,7 +9,7 @@ import { Checkbox, Field, Input, Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { FilterIcon } from "@/components/icons";
 import { DURATION_OPTIONS, parseFilters, SORT_OPTIONS, TOUR_TYPES, TOUR_TYPE_KEYS, type TourFilters } from "@/lib/catalog";
-import { formatDate, plural, travelersLabel } from "@/lib/format";
+import { formatDate, travelersLabel } from "@/lib/format";
 import { getDestination, searchTours } from "@/server/tours";
 import { getCurrentUser } from "@/server/auth";
 import { favoriteIds } from "@/server/favorites";
@@ -73,7 +73,7 @@ export default async function ToursPage({ searchParams }: Props) {
             <Field label="Длительность" name="duration" tone="muted">
               {(p) => (
                 <Select {...p} name="duration" defaultValue={filters.duration ?? ""}>
-                  <option value="">Количество ночей — любое</option>
+                  <option value="">Любая</option>
                   {Object.entries(DURATION_OPTIONS).map(([k, o]) => <option key={k} value={k}>{o.label}</option>)}
                 </Select>
               )}
@@ -90,7 +90,7 @@ export default async function ToursPage({ searchParams }: Props) {
         <section className="flex min-w-0 flex-1 flex-col gap-5" aria-label="Результаты поиска">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[16px] text-muted" aria-live="polite" data-testid="result-count">
-              Найдено {plural(tours.length, ["вариант", "варианта", "вариантов"])}: {tours.length}
+              Найдено вариантов: {tours.length}
             </p>
             <div className="flex items-center gap-2.5">
               <label htmlFor="sort" className="text-[15px] text-muted">Сортировка</label>

@@ -12,6 +12,20 @@ const name = z.string().trim().min(2, "Укажите имя (от 2 симво�
 export const phoneRegex = /^\+?[0-9\s()-]{10,20}$/;
 const phone = z.string().trim().regex(phoneRegex, "Телефон в формате +7 700 123 45 67");
 
+/**
+ * Проверка «пароли совпадают». Опция when заставляет zod проверять совпадение,
+ * даже если в других полях есть ошибки, — так пользователь видит все ошибки сразу.
+ */
+const passwordsMatch = {
+  path: ["confirm"],
+  message: "Пароли не совпадают",
+  when: (payload: { value: unknown }) => {
+    const v = payload.value as { password?: unknown; confirm?: unknown };
+    return typeof v?.password === "string" && typeof v?.confirm === "string";
+  },
+};
+const same = (d: { password: string; confirm: string }) => d.password === d.confirm;
+
 export const registerSchema = z
   .object({
     name,
@@ -20,7 +34,7 @@ export const registerSchema = z
     confirm: z.string(),
     terms: z.literal("on", { message: "Нужно принять условия использования" }),
   })
-  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "Пароли не совпадают" });
+  .refine(same, passwordsMatch);
 
 export const loginSchema = z.object({
   email,
@@ -32,7 +46,7 @@ export const forgotSchema = z.object({ email });
 
 export const resetSchema = z
   .object({ token: z.string().min(10), password, confirm: z.string() })
-  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "Пароли не совпадают" });
+  .refine(same, passwordsMatch);
 
 export const bookingSchema = z.object({
   tour: z.string().min(1),
@@ -54,7 +68,7 @@ export const profileSchema = z.object({
 
 export const passwordChangeSchema = z
   .object({ current: z.string().min(1, "Введите текущий пароль"), password, confirm: z.string() })
-  .refine((d) => d.password === d.confirm, { path: ["confirm"], message: "Пароли не совпадают" });
+  .refine(same, passwordsMatch);
 
 export const feedbackSchema = z.object({
   name,

@@ -1,7 +1,7 @@
 import "server-only";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "./db";
@@ -56,7 +56,9 @@ export async function createSession(userId: number, remember: boolean): Promise<
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production" && process.env.TROPA_INSECURE_COOKIES !== "1",
+    // Флаг Secure ставим, только если сайт открыт по HTTPS (за прокси хостинга),
+    // иначе вход не работал бы при локальном запуске по http://
+    secure: (await headers()).get("x-forwarded-proto") === "https",
     path: "/",
     // Без «Запомнить меня» cookie живёт до закрытия браузера
     ...(remember ? { expires } : {}),
