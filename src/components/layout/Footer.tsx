@@ -19,7 +19,7 @@ export function Footer() {
           <Link href="/" className="font-display text-[24px] font-extrabold text-ink">Тропа</Link>
           <p className="mt-3 text-[15px] leading-6 text-muted">Сервис бронирования путешествий. Учебный прототип.</p>
         </div>
-        <div className="grid grid-cols-2 gap-x-16 gap-y-8 sm:flex sm:gap-16">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-8 sm:flex sm:gap-16">
           <div className="flex flex-col gap-3 text-[15px]">
             <p className="font-bold text-ink">Сервис</p>
             <Link href="/tours" className="text-muted hover:text-brand-700">Туры</Link>

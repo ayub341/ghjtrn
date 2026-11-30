@@ -14,7 +14,8 @@ export function SearchForm({ destinations }: { destinations: { name: string; cou
   const chips = [["", "Все туры"], ...Object.entries(TOUR_TYPES)] as [string, string][];
   return (
     <form action="/tours" method="get" role="search" aria-label="Поиск туров" className="rounded-xl bg-white p-4 shadow-card md:p-6">
-      <fieldset>
+      {/* min-w-0: у fieldset по умолчанию min-width: min-content — без этого ряд чипов растягивал страницу */}
+      <fieldset className="min-w-0">
         <legend className="sr-only">Тип отдыха</legend>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
           {chips.map(([value, label]) => (
