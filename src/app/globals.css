@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/*
+ * Дизайн-токены «Тропы». Значения взяты из Figma (get_design_context).
+ * Имена совпадают с переменными в Figma: color/brand-900 ↔ --color-brand-900 и т. д.
+ */
+@theme {
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-900: #0a4a4c; /* тёмный фон шапки, баннер */
+  --color-brand-700: #0b6e6e; /* основной бирюзовый: кнопки, ссылки */
+  --color-brand-400: #3fa39a; /* светлый конец градиента */
+  --color-brand-100: #e4f3f1; /* плашки с цифрами, мягкий фон */
+  --color-brand-50: #eaf1f0;  /* неактивные чипы */
+  --color-on-dark: #cfe6e3;   /* второстепенный текст на тёмном */
+  --color-on-dark-strong: #e4f3f1;
+
+  --color-accent-500: #f2a541; /* оранжевые CTA */
+  --color-accent-600: #e3912a; /* hover */
+
+  --color-ink: #0e2a2f;       /* основной текст */
+  --color-muted: #4a6266;     /* второстепенный текст */
+  --color-placeholder: #757575;
+  --color-line: #b9cbcb;      /* рамки полей */
+  --color-divider: #e3ebea;   /* разделители */
+  --color-surface: #f6f8f7;   /* фон страниц */
+  --color-danger: #b42318;
+  --color-danger-bg: #fdecea;
+  --color-success-bg: #e4f3f1;
+
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+
+  --shadow-card: 0 20px 40px -12px rgb(10 74 76 / 0.25);
+  --shadow-soft: 0 20px 40px -20px rgb(10 74 76 / 0.15);
+
+  --container-page: 1200px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-surface text-ink font-sans antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 48rem) {
+    padding-inline: 32px;
+  }
+}
