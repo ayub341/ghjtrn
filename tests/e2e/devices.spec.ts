@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { register } from "./helpers";
+import { isAbortedPrefetch, register } from "./helpers";
 
 /**
  * Матрица устройств: телефоны iPhone и Android, iPad, ноутбуки и большие мониторы,
@@ -69,7 +69,7 @@ for (const d of DEVICES) {
     const page = await context.newPage();
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m) => m.type() === "error" && !isAbortedPrefetch(m.text()) && errors.push(m.text()));
     for (const p of PUBLIC) await audit(page, p, d.name);
     await register(page);
     for (const p of PRIVATE) await audit(page, p, d.name);

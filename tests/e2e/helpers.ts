@@ -36,3 +36,17 @@ export async function logout(page: Page) {
 export function money(text: string | null): number {
   return Number((text ?? "").replace(/[^\d]/g, ""));
 }
+
+/**
+ * Сообщения консоли, которые означают только прерванную фоновую подгрузку ссылок Next.js
+ * (prefetch): тест перешёл на другую страницу раньше, чем подгрузка закончилась.
+ * Next.js сам откатывается на обычную навигацию, пользователь ничего не замечает.
+ * Chromium такие отмены не логирует, Safari (WebKit) — пишет как ошибки.
+ * Все остальные ошибки консоли по-прежнему считаются провалом теста.
+ */
+export function isAbortedPrefetch(message: string): boolean {
+  return (
+    /^Failed to fetch RSC payload for .+ Falling back to browser navigation\. TypeError: Load failed$/.test(message) ||
+    /\?_rsc=[\w-]+ due to access control checks\.$/.test(message)
+  );
+}

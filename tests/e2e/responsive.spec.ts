@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { register } from "./helpers";
+import { isAbortedPrefetch, register } from "./helpers";
 
 const PAGES = ["/", "/tours", "/tours/dubai-sea-week", "/destinations", "/destinations/almaty", "/about", "/terms", "/login", "/register", "/forgot-password", "/mailbox"];
 const SIZES = [
@@ -13,7 +13,7 @@ for (const size of SIZES) {
     await page.setViewportSize({ width: size.width, height: size.height });
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m) => m.type() === "error" && !isAbortedPrefetch(m.text()) && errors.push(m.text()));
     for (const path of PAGES) {
       await page.goto(path);
       await page.waitForLoadState("networkidle"); // см. devices.spec.ts: не обрываем фоновую подгрузку
