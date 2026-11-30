@@ -13,7 +13,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [["list"]],
+  // В CI ошибки тестов дополнительно выводятся аннотациями GitHub
+  reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
   use: {
     baseURL: externalUrl ?? "http://localhost:3100",
     locale: "ru-RU",
