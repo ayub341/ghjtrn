@@ -104,37 +104,54 @@ CREATE TABLE IF NOT EXISTS feedback (
 );
 `;
 
-export function initDatabase(db: DatabaseSync): void {
-  db.exec(SCHEMA);
-  const { n } = db.prepare("SELECT COUNT(*) AS n FROM destinations").get() as { n: number };
-  if (n === 0) seed(db);
+/**
+ * Настраивает только что открытое соединение и готовит базу к работе.
+ * busy_timeout задаётся первым: смена режима журнала требует блокировки, и другие
+ * процессы (например, воркеры `next build`) должны её подождать, а не падать
+ * с ошибкой «database is locked».
+ */
+export function setupDatabase(db: DatabaseSync): void {
+  db.exec("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  initDatabase(db);
 }
 
-/** Заполняет справочники направлений и туров учебными данными. */
-export function seed(db: DatabaseSync): void {
-  db.exec("BEGIN");
+/**
+ * Создаёт таблицы и при пустой базе заполняет её учебными данными.
+ * Базу могут одновременно открыть несколько процессов (например, параллельные
+ * воркеры `next build` при первом запуске). BEGIN IMMEDIATE сразу берёт блокировку
+ * записи: второй процесс дождётся первого и увидит уже заполненную базу.
+ */
+export function initDatabase(db: DatabaseSync): void {
+  db.exec("BEGIN IMMEDIATE");
   try {
-    const insertDestination = db.prepare(`INSERT INTO destinations
-      (slug, name, country, scene, gradient_from, gradient_to, popular, summary, description, best_season, flight_time, visa)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    const ids = new Map<string, number>();
-    for (const d of destinations) {
-      const r = insertDestination.run(d.slug, d.name, d.country, d.scene, d.gradient[0], d.gradient[1],
-        d.popular, d.summary, d.description, d.bestSeason, d.flightTime, d.visa);
-      ids.set(d.slug, Number(r.lastInsertRowid));
-    }
-    const insertTour = db.prepare(`INSERT INTO tours
-      (slug, destination_id, title, type, nights, price, includes, summary, description, highlights, program, weekday, popularity, hotel)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-    for (const t of tours) {
-      const destinationId = ids.get(t.destination);
-      if (!destinationId) throw new Error(`Неизвестное направление ${t.destination}`);
-      insertTour.run(t.slug, destinationId, t.title, t.type, t.nights, t.price, JSON.stringify(t.includes),
-        t.summary, t.description, JSON.stringify(t.highlights), JSON.stringify(t.program), t.weekday, t.popularity, t.hotel);
-    }
+    db.exec(SCHEMA);
+    const { n } = db.prepare("SELECT COUNT(*) AS n FROM destinations").get() as { n: number };
+    if (n === 0) seed(db);
     db.exec("COMMIT");
   } catch (e) {
     db.exec("ROLLBACK");
     throw e;
+  }
+}
+
+/** Заполняет справочники направлений и туров учебными данными (вызывать внутри транзакции). */
+function seed(db: DatabaseSync): void {
+  const insertDestination = db.prepare(`INSERT INTO destinations
+    (slug, name, country, scene, gradient_from, gradient_to, popular, summary, description, best_season, flight_time, visa)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const ids = new Map<string, number>();
+  for (const d of destinations) {
+    const r = insertDestination.run(d.slug, d.name, d.country, d.scene, d.gradient[0], d.gradient[1],
+      d.popular, d.summary, d.description, d.bestSeason, d.flightTime, d.visa);
+    ids.set(d.slug, Number(r.lastInsertRowid));
+  }
+  const insertTour = db.prepare(`INSERT INTO tours
+    (slug, destination_id, title, type, nights, price, includes, summary, description, highlights, program, weekday, popularity, hotel)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  for (const t of tours) {
+    const destinationId = ids.get(t.destination);
+    if (!destinationId) throw new Error(`Неизвестное направление ${t.destination}`);
+    insertTour.run(t.slug, destinationId, t.title, t.type, t.nights, t.price, JSON.stringify(t.includes),
+      t.summary, t.description, JSON.stringify(t.highlights), JSON.stringify(t.program), t.weekday, t.popularity, t.hotel);
   }
 }

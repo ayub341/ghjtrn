@@ -3,7 +3,7 @@ import type { DatabaseSync as DatabaseSyncType } from "node:sqlite";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import { initDatabase } from "./schema";
+import { setupDatabase } from "./schema";
 
 /**
  * Подключение к SQLite. Используется встроенный в Node.js модуль node:sqlite —
@@ -28,8 +28,7 @@ function open(): DatabaseSync {
   const file = process.env.TROPA_DB_PATH ?? path.join(process.cwd(), "data", "tropa.db");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;");
-  initDatabase(db);
+  setupDatabase(db);
   return db;
 }
 
