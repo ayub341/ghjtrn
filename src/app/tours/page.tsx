@@ -37,6 +37,11 @@ export default async function ToursPage({ searchParams }: Props) {
   const destination = filters.destination ? getDestination(filters.destination) : null;
   const activeCount = filters.types.length + (filters.maxPrice ? 1 : 0) + (filters.duration ? 1 : 0);
   const hasAnyFilter = activeCount > 0 || filters.q || filters.destination || filters.date;
+  // Дата и состав из поиска передаются дальше, на страницу тура
+  const carry = new URLSearchParams();
+  if (filters.date) carry.set("date", filters.date);
+  if (filters.date || filters.adults !== 2) carry.set("adults", String(filters.adults));
+  const carryQuery = carry.toString();
 
   return (
     <>
@@ -100,7 +105,7 @@ export default async function ToursPage({ searchParams }: Props) {
             </div>
           </div>
           {tours.length > 0 ? (
-            tours.map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} />)
+            tours.map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} query={carryQuery} />)
           ) : (
             <div className="rounded-xl bg-white p-8 text-center md:p-12">
               <h2 className="font-display text-[22px] font-bold">Ничего не нашлось</h2>
