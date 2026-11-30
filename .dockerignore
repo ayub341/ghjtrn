@@ -1,0 +1,10 @@
+node_modules
+.next
+data/*.db*
+test-results
+playwright-report
+.git
+figma-plugin
+*.md
+!README.md
+.env*

@@ -9,3 +9,9 @@ next-env.d.ts
 /playwright-report/
 .env*.local
 .DS_Store
+.env
+.env.*
+!.env.example
+*.pem
+*.crt
+.tmp-*

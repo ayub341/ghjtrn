@@ -1,0 +1,24 @@
+# Render Blueprint — публикация «Тропы» в один клик: https://render.com/docs/blueprint-spec
+# Render сам собирает Dockerfile, выдаёт HTTPS-адрес вида https://tropa-xxxx.onrender.com
+# и передаёт переменную PORT. Других секретов и переменных проекту не нужно.
+services:
+  - type: web
+    name: tropa
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+    # На бесплатном плане диск временный: при перезапуске сервиса аккаунты и брони
+    # сбрасываются (туры создаются заново). Чтобы данные сохранялись, перейдите на план
+    # Starter и раскомментируйте постоянный диск:
+    # disk:
+    #   name: tropa-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    # и добавьте в envVars:
+    #   - key: TROPA_DB_PATH
+    #     value: /var/data/tropa.db

@@ -3,7 +3,10 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Сквозные тесты: настоящий браузер проходит сценарии пользователя.
  * Запуск: npm run test:e2e  (первый раз: npx playwright install chromium)
+ * Проверка уже запущенного сайта (Docker, опубликованный адрес):
+ *   E2E_BASE_URL=https://ваш-сайт.onrender.com npm run test:e2e
  */
+const externalUrl = process.env.E2E_BASE_URL;
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
@@ -12,7 +15,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:3100",
+    baseURL: externalUrl ?? "http://localhost:3100",
     locale: "ru-RU",
     timezoneId: "Asia/Almaty",
     trace: "off",
@@ -21,8 +24,12 @@ export default defineConfig({
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    // Движок Safari (WebKit): запускается в CI, локально — E2E_WEBKIT=1 после `npx playwright install webkit`
+    ...(process.env.E2E_WEBKIT
+      ? [{ name: "safari", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 } } }]
+      : []),
   ],
-  webServer: {
+  webServer: externalUrl ? undefined : {
     command: "node scripts/e2e-server.mjs",
     url: "http://localhost:3100",
     reuseExistingServer: false,
