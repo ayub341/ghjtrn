@@ -11,6 +11,7 @@
  * Повторный запуск безопасен: уже созданные элементы пропускаются.
  */
 
+// @ts-check — типы проверяются по официальному пакету @figma/plugin-typings
 const DS_PAGE = "Дизайн-система";
 const SCREENS_PAGE = "Новые экраны";
 const FONTS = [
@@ -37,9 +38,13 @@ const TOURS = [
 ];
 
 // ---------- Справочники файла ----------
+/** @type {Record<string, Variable>} */
 const VAR = {};
+/** @type {Record<string, TextStyle>} */
 const STYLE = {};
+/** @type {Record<string, EffectStyle>} */
 const EFFECT = {};
+/** @type {PageNode} */
 let DS = null;
 
 async function init() {
@@ -53,10 +58,14 @@ async function init() {
   await DS.loadAsync();
 }
 
+/**
+ * Компонент или набор вариантов со страницы «Дизайн-система».
+ * @returns {Omit<ComponentNode, "type" | "parent"> & Omit<ComponentSetNode, "type" | "parent">}
+ */
 function ds(name) {
   const n = DS.findOne((x) => (x.type === "COMPONENT_SET" || x.type === "COMPONENT") && x.name === name);
   if (!n) throw new Error(`Не найден компонент «${name}» на странице «${DS_PAGE}».`);
-  return n;
+  return /** @type {any} */ (n);
 }
 
 // ---------- Помощники ----------
@@ -90,9 +99,11 @@ function stack(dir, o) {
   o = o || {};
   const f = figma.createFrame();
   f.name = o.name || "Stack";
+  // resize() переводит размеры в FIXED, поэтому вызываем его ДО настройки авто-раскладки
+  if (o.width) f.resize(o.width, 100);
   f.layoutMode = dir;
-  f.primaryAxisSizingMode = "AUTO";
-  f.counterAxisSizingMode = "AUTO";
+  f.primaryAxisSizingMode = o.width && dir === "HORIZONTAL" ? "FIXED" : "AUTO";
+  f.counterAxisSizingMode = o.width && dir === "VERTICAL" ? "FIXED" : "AUTO";
   f.itemSpacing = o.gap || 0;
   f.paddingTop = o.pt !== undefined ? o.pt : (o.py !== undefined ? o.py : (o.p || 0));
   f.paddingBottom = o.pb !== undefined ? o.pb : (o.py !== undefined ? o.py : (o.p || 0));
@@ -103,7 +114,6 @@ function stack(dir, o) {
   if (o.justify) f.primaryAxisAlignItems = o.justify;
   if (o.bg) fill(f, o.bg);
   if (o.radius) radius(f, o.radius);
-  if (o.width) { f.counterAxisSizingMode = dir === "VERTICAL" ? "FIXED" : f.counterAxisSizingMode; f.resize(o.width, f.height); if (dir === "HORIZONTAL") f.primaryAxisSizingMode = "FIXED"; }
   if (o.clip) f.clipsContent = true;
   return f;
 }
@@ -144,7 +154,7 @@ function propKey(set, prefix) {
 
 function variant(setName, variantName) {
   const set = ds(setName);
-  const c = set.children.find((x) => x.name === variantName);
+  const c = /** @type {ComponentNode} */ (set.children.find((x) => x.name === variantName));
   if (!c) throw new Error(`Нет варианта «${variantName}» у «${setName}»`);
   return { set, comp: c };
 }
@@ -193,6 +203,21 @@ function art(name, w, h, r) {
   return frame;
 }
 
+/**
+ * Выполняет шаг построения «всё или ничего»: если внутри произошла ошибка,
+ * удаляет всё, что успело появиться на странице, и пробрасывает ошибку дальше.
+ * Так при повторном запуске не остаётся недостроенных компонентов и экранов.
+ */
+async function atomic(page, fn) {
+  const before = new Set(page.children.map((n) => n.id));
+  try {
+    return await fn();
+  } catch (e) {
+    for (const n of page.children.slice()) if (!before.has(n.id)) n.remove();
+    throw e;
+  }
+}
+
 // ---------- Составные компоненты ----------
 function findComp(name) {
   return DS.findOne((x) => (x.type === "COMPONENT" || x.type === "COMPONENT_SET") && x.name === name);
@@ -200,6 +225,10 @@ function findComp(name) {
 
 async function buildComposites() {
   await figma.setCurrentPageAsync(DS);
+  return atomic(DS, buildCompositesUnsafe);
+}
+
+async function buildCompositesUnsafe() {
   const made = {};
   const baseY = 1560;
 
@@ -248,10 +277,11 @@ async function buildComposites() {
       const horiz = layout === "Horizontal";
       const c = figma.createComponent();
       c.name = `Layout=${layout}`;
+      // Горизонтальная: 802×212 (картинка 180 + отступы 16). Вертикальная: ширина 343, высота по содержимому
+      c.resize(horiz ? 802 : 343, horiz ? 212 : 200);
       c.layoutMode = horiz ? "HORIZONTAL" : "VERTICAL";
       c.primaryAxisSizingMode = horiz ? "FIXED" : "AUTO";
-      c.counterAxisSizingMode = horiz ? "AUTO" : "FIXED";
-      c.resize(horiz ? 802 : 343, 200);
+      c.counterAxisSizingMode = "FIXED";
       c.itemSpacing = horiz ? 24 : 16;
       c.paddingLeft = c.paddingRight = c.paddingTop = c.paddingBottom = horiz ? 16 : 12;
       fill(c, "color/white");
@@ -261,13 +291,13 @@ async function buildComposites() {
       c.appendChild(pic);
       const info = stack("VERTICAL", { name: "Info", gap: 10, pt: horiz ? 8 : 0, pb: horiz ? 8 : 4, px: horiz ? 0 : 4 });
       add(c, info, horiz ? { grow: true, fillV: true } : { fillH: true });
-      if (horiz) info.layoutSizingVertical = "FILL";
       const type = await text("Городской тур", "Label/S", "color/brand-700"); type.name = "Type"; info.appendChild(type);
       const title = await text("Стамбул: выходные на двоих", "Heading/H3", "color/ink"); title.name = "Title"; info.appendChild(title);
       title.layoutSizingHorizontal = "FILL"; title.textAutoResize = "HEIGHT";
       const sum = await text("4 ночи · перелёт · завтраки", "Body/S", "color/muted"); sum.name = "Summary"; info.appendChild(sum);
       const spacer = figma.createFrame(); spacer.name = "Spacer"; spacer.fills = []; spacer.resize(1, 8);
-      info.appendChild(spacer); spacer.layoutGrow = 1; spacer.layoutSizingHorizontal = "FILL";
+      info.appendChild(spacer); spacer.layoutSizingHorizontal = "FILL";
+      if (horiz) spacer.layoutGrow = 1; // прижимает цену и кнопку к низу карточки
       const row = stack("HORIZONTAL", { name: "Footer", align: "CENTER", justify: "SPACE_BETWEEN", gap: 12 });
       add(info, row, { fillH: true });
       const price = await text("от 289 000 ₸", "Price/M", "color/ink"); price.name = "Price"; row.appendChild(price);
@@ -288,14 +318,14 @@ async function buildComposites() {
     const kSummary = set.addComponentProperty("Summary", "TEXT", "4 ночи · перелёт · завтраки");
     const kPrice = set.addComponentProperty("Price", "TEXT", "от 289 000 ₸");
     const kArt = set.addComponentProperty("Illustration", "INSTANCE_SWAP", ds("Illustration/Стамбул").id);
-    for (const v of set.children) {
+    for (const v of /** @type {ComponentNode[]} */ (set.children)) {
       for (const t of v.findAll((n) => n.type === "TEXT")) {
         if (t.name === "Type") t.componentPropertyReferences = { characters: kType };
         if (t.name === "Title") t.componentPropertyReferences = { characters: kTitle };
         if (t.name === "Summary") t.componentPropertyReferences = { characters: kSummary };
         if (t.name === "Price") t.componentPropertyReferences = { characters: kPrice };
       }
-      const artFrame = v.findOne((n) => n.name === "Art" && n.type === "FRAME");
+      const artFrame = /** @type {FrameNode} */ (v.findOne((n) => n.name === "Art" && n.type === "FRAME"));
       if (artFrame && artFrame.children[0]) artFrame.children[0].componentPropertyReferences = { mainComponent: kArt };
     }
     set.children[0].x = 24; set.children[0].y = 24;
@@ -315,10 +345,10 @@ async function buildComposites() {
       const c = figma.createComponent();
       c.name = `Kind=${kind}`;
       const mobile = kind === "Mobile";
+      c.resize(mobile ? 375 : 1200, 80);
       c.layoutMode = "HORIZONTAL";
       c.primaryAxisSizingMode = "FIXED";
       c.counterAxisSizingMode = "AUTO";
-      c.resize(mobile ? 375 : 1200, 80);
       c.primaryAxisAlignItems = "SPACE_BETWEEN";
       c.counterAxisAlignItems = "CENTER";
       c.paddingLeft = c.paddingRight = mobile ? 16 : 32;
@@ -357,10 +387,10 @@ async function buildComposites() {
   if (!findComp("Footer")) {
     const c = figma.createComponent();
     c.name = "Footer";
+    c.resize(1200, 200);
     c.layoutMode = "HORIZONTAL";
     c.primaryAxisSizingMode = "FIXED";
     c.counterAxisSizingMode = "AUTO";
-    c.resize(1200, 200);
     c.primaryAxisAlignItems = "SPACE_BETWEEN";
     c.paddingLeft = c.paddingRight = 32; c.paddingTop = 80; c.paddingBottom = 48;
     fill(c, "color/surface");
@@ -392,19 +422,18 @@ async function buildComposites() {
 function screenFrame(name, w) {
   const f = figma.createFrame();
   f.name = name;
+  f.resize(w, 800);
   f.layoutMode = "VERTICAL";
   f.primaryAxisSizingMode = "AUTO";
   f.counterAxisSizingMode = "FIXED";
-  f.resize(w, 800);
   fill(f, "color/surface");
   f.clipsContent = true;
   return f;
 }
 
 function header(kind, width) {
-  const set = ds("Header");
-  const v = set.children.find((x) => x.name === `Kind=${kind}`);
-  const i = v.createInstance();
+  const { comp } = variant("Header", `Kind=${kind}`);
+  const i = comp.createInstance();
   if (width) i.resize(width, i.height);
   return i;
 }
@@ -423,9 +452,8 @@ function destinationCard(d, w, h) {
 }
 
 function tourCard(t, layout) {
-  const set = ds("TourCard");
-  const v = set.children.find((x) => x.name === `Layout=${layout}`);
-  const i = v.createInstance();
+  const { set, comp } = variant("TourCard", `Layout=${layout}`);
+  const i = comp.createInstance();
   i.setProperties({
     [propKey(set, "Type")]: t.type,
     [propKey(set, "Title")]: t.title,
@@ -464,7 +492,7 @@ async function screenHomeMobile() {
   h1.fontSize = 40;
   await para(body, "Подбирайте направления, сравнивайте туры и бронируйте поездку за несколько шагов.", "Body/L", "color/on-dark-strong");
   const card = stack("VERTICAL", { name: "SearchForm", p: 16, gap: 16, bg: "color/white", radius: "radius/xl" });
-  card.effectStyleId = EFFECT["Shadow/Card"].id;
+  await card.setEffectStyleIdAsync(EFFECT["Shadow/Card"].id);
   add(body, card, { fillH: true });
   const chips = stack("HORIZONTAL", { name: "Chips", gap: 8 });
   add(card, chips, { fillH: true });
@@ -579,7 +607,7 @@ async function screenTourDesktop() {
     await para(col, days[i][1], "Body/S", "color/muted");
   }
   const aside = stack("VERTICAL", { name: "Booking", p: 28, gap: 16, bg: "color/white", radius: "radius/xl", width: 380 });
-  aside.effectStyleId = EFFECT["Shadow/Soft"].id;
+  await aside.setEffectStyleIdAsync(EFFECT["Shadow/Soft"].id);
   cols.appendChild(aside);
   aside.appendChild(await text("Цена за взрослого", "Body/S", "color/muted"));
   aside.appendChild(await text("289 000 ₸", "Price/L", "color/ink"));
@@ -676,11 +704,17 @@ async function buildScreens() {
   let x = 0;
   for (const n of page.children) x = Math.max(x, n.x + n.width + 120);
   for (const [name, build] of builders) {
-    if (page.findOne((n) => n.type === "FRAME" && n.name === name)) { skipped.push(name); continue; }
-    const frame = await build();
+    // Экраны лежат на верхнем уровне страницы — ищем только среди них
+    if (page.children.some((n) => n.type === "FRAME" && n.name === name)) { skipped.push(name); continue; }
+    const frame = await atomic(page, build);
     frame.x = x; frame.y = 0;
     x += frame.width + 120;
     done.push(name);
+  }
+  const screens = page.children.filter((n) => builders.some(([name]) => n.name === name));
+  if (screens.length) {
+    figma.currentPage.selection = screens;
+    figma.viewport.scrollAndZoomIntoView(screens);
   }
   return { done, skipped };
 }
