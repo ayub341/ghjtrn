@@ -12,7 +12,7 @@ export function AuthLayout({ title, text, children }: { title: string; text: str
         className="relative overflow-hidden px-4 py-6 md:px-12 md:py-12 lg:sticky lg:top-0 lg:h-dvh lg:w-1/2"
         style={{ backgroundImage: "linear-gradient(130deg, #0a4a4c 0%, #0b6e6e 60%, #3fa39a 100%)" }}
       >
-        <div className="absolute -right-24 -bottom-40 size-[300px] rounded-full bg-accent-500 opacity-90 lg:-right-[84px] lg:-bottom-[140px] lg:size-[440px]" aria-hidden />
+        <div className="absolute -top-20 -right-20 size-44 rounded-full bg-accent-500 opacity-90 lg:top-auto lg:-right-[84px] lg:-bottom-[140px] lg:size-[440px]" aria-hidden />
         <div className="relative flex h-full flex-col">
           <Logo />
           <div className="mt-8 max-w-[440px] lg:mt-auto">

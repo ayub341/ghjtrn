@@ -20,7 +20,7 @@ export function AccountTabs() {
           href={t.href}
           aria-current={pathname === t.href ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 shrink-0 items-center rounded-full px-5 text-[15px] font-semibold transition-colors",
+            "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-[14px] font-semibold transition-colors sm:px-5 sm:text-[15px]",
             pathname === t.href ? "bg-white text-brand-900" : "bg-white/10 text-white hover:bg-white/20",
           )}
         >

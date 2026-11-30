@@ -27,7 +27,7 @@ export function SearchForm({ destinations }: { destinations: { name: string; cou
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-4 pt-5 md:grid-cols-[1.14fr_1fr_0.93fr_auto] md:items-end">
+      <div className="grid gap-4 pt-5 sm:grid-cols-3 sm:items-end lg:grid-cols-[1.14fr_1fr_0.93fr_auto]">
         <Field label="Куда" name="q" tone="muted">
           {(p) => (
             <>
@@ -48,7 +48,7 @@ export function SearchForm({ destinations }: { destinations: { name: string; cou
             </Select>
           )}
         </Field>
-        <Button type="submit" variant="accent" size="lg" className="w-full md:w-auto">Найти туры</Button>
+        <Button type="submit" variant="accent" size="lg" className="w-full sm:col-span-3 lg:col-span-1 lg:w-auto">Найти туры</Button>
       </div>
     </form>
   );

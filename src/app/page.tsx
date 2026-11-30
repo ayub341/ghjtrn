@@ -27,7 +27,7 @@ export default async function HomePage() {
         style={{ backgroundImage: "linear-gradient(154deg, #0a4a4c 0%, #0b6e6e 55%, #3fa39a 100%)" }}
       >
         <div className="absolute -top-[120px] left-[calc(50%+456px)] hidden size-[420px] rounded-full bg-accent-500 opacity-90 lg:block" aria-hidden />
-        <div className="absolute -top-16 -right-24 size-56 rounded-full bg-accent-500 opacity-90 lg:hidden" aria-hidden />
+        <div className="absolute -top-16 -right-24 size-56 rounded-full bg-accent-500 opacity-90 md:-top-28 md:-right-28 lg:hidden" aria-hidden />
         <div className="absolute top-[406px] left-[calc(50%+116px)] hidden size-[520px] rounded-full bg-brand-900 opacity-55 md:block" aria-hidden />
         <Header transparent />
         <div className="container-page relative pb-16 md:pb-24">
@@ -67,7 +67,7 @@ export default async function HomePage() {
           <h2 id="why-title" className="max-w-[640px] text-[30px] leading-tight font-extrabold tracking-[-1px] text-ink md:text-[40px]">
             Почему планировать поездку с Тропой удобно
           </h2>
-          <div className="grid gap-4 pt-8 md:grid-cols-3 md:gap-6 md:pt-10">
+          <div className="grid gap-4 pt-8 md:gap-6 md:pt-10 lg:grid-cols-3">
             {BENEFITS.map((b, i) => (
               <div key={b.title} className="rounded-xl bg-white p-6 md:p-8">
                 <StepNumber n={i + 1} />

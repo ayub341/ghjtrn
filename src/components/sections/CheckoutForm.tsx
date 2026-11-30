@@ -119,7 +119,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
             ["Что входит", tour.includes.join(", ")],
           ].map(([k, val]) => (
             <div key={k} className="flex justify-between gap-4 border-t border-divider py-3">
-              <dt className="text-muted">{k}</dt>
+              <dt className="shrink-0 text-muted">{k}</dt>
               <dd className="text-right font-semibold">{val}</dd>
             </div>
           ))}

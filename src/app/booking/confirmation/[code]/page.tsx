@@ -65,7 +65,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
             <dl className="pt-6">
               {rows.map(([k, val]) => (
                 <div key={k} className="flex justify-between gap-4 border-t border-divider py-4">
-                  <dt className="text-[15px] text-muted">{k}</dt>
+                  <dt className="shrink-0 text-[15px] text-muted">{k}</dt>
                   <dd className="text-right text-[16px] font-semibold text-ink">{val}</dd>
                 </div>
               ))}
