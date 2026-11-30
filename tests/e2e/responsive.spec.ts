@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { register } from "./helpers";
 
 const PAGES = ["/", "/tours", "/tours/dubai-sea-week", "/destinations", "/destinations/almaty", "/about", "/terms", "/login", "/register", "/forgot-password", "/mailbox"];
 const SIZES = [
@@ -43,4 +44,24 @@ test("фильтры на телефоне свёрнуты и раскрыва�
   await expect(page.getByRole("button", { name: "Применить" })).toBeHidden();
   await page.getByText("Показать", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Применить" })).toBeVisible();
+});
+
+test("закрытые страницы на телефоне: кабинет, оформление, подтверждение", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await register(page);
+  const check = async (path: string) => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${path}: горизонтальная прокрутка`).toBeLessThanOrEqual(0);
+  };
+  await page.goto("/booking/samarkand-bukhara");
+  await check("/booking");
+  await page.getByLabel("Телефон").fill("+7 700 000 11 22");
+  await page.getByRole("checkbox", { name: /Принимаю/ }).check();
+  await page.getByRole("button", { name: "Оплатить и забронировать" }).click();
+  await expect(page).toHaveURL(/confirmation/);
+  await check("/booking/confirmation");
+  for (const path of ["/account", "/account/favorites", "/account/profile", "/mailbox"]) {
+    await page.goto(path);
+    await check(path);
+  }
 });

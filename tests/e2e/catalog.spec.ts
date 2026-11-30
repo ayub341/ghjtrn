@@ -78,3 +78,15 @@ test("несуществующая страница — 404", async ({ page }) =
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Эта тропа никуда не ведёт" })).toBeVisible();
 });
+
+test("дата и состав из поиска доходят до страницы тура", async ({ page }) => {
+  // Выбираем дату через месяц от сегодняшнего дня
+  const d = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(`/tours?q=${encodeURIComponent("Тбилиси")}&date=${d}&adults=3`);
+  const card = page.getByTestId("tour-card").first();
+  await expect(card.getByRole("link", { name: /Забронировать/ })).toHaveAttribute("href", new RegExp(`date=${d}&adults=3#booking$`));
+  await card.getByRole("link", { name: /Забронировать/ }).click();
+  await expect(page.getByLabel("Взрослые")).toHaveValue("3");
+  const chosen = await page.getByLabel("Дата вылета").inputValue();
+  expect(chosen >= d).toBe(true); // ближайший вылет не раньше выбранной даты
+});
