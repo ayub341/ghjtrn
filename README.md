@@ -3,6 +3,8 @@
 [![CI](https://github.com/ayub341/ghjtrn/actions/workflows/ci.yml/badge.svg)](https://github.com/ayub341/ghjtrn/actions/workflows/ci.yml)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/ayub341/ghjtrn)
 
+**Сайт:** https://tropa.onrender.com · **Код:** https://github.com/ayub341/ghjtrn
+
 Учебный full-stack проект, сделанный по макетам Figma. Пользователь ищет тур, сравнивает
 варианты, бронирует поездку и управляет бронированиями в личном кабинете.
 
@@ -97,7 +99,13 @@ npm start
    (или Dashboard → **New → Blueprint** → репозиторий `ayub341/ghjtrn`).
 3. Нажмите **Apply**. Сборка занимает 3–6 минут.
 4. Render выдаст адрес вида `https://tropa-xxxx.onrender.com` с HTTPS — он открывается
-   с любого устройства. Каждый `git push` в `main` публикуется автоматически.
+   с любого устройства.
+
+Текущая публикация: **https://tropa.onrender.com** (Render, план Free, регион Frankfurt).
+Сервис создан по ссылке на публичный репозиторий, поэтому новые коммиты публикуются кнопкой
+**Manual Deploy → Deploy latest commit** в панели Render. Чтобы каждый `git push` в `main`
+публиковался сам, в Render откройте сервис → **Settings → Build & Deploy → Repository**
+и подключите GitHub-аккаунт (Render установит своё приложение в репозиторий).
 
 Особенности бесплатного плана Render:
 - после 15 минут без посетителей сервис «засыпает», первое открытие занимает ~50 секунд;
