@@ -32,6 +32,9 @@ const PRIVATE = ["/booking/antalya-family", "/account", "/account/favorites", "/
 async function audit(page: Page, path: string, label: string) {
   const res = await page.goto(path);
   expect(res?.status(), `${label} ${path}: код ответа`).toBeLessThan(400);
+  // Ждём, пока Next.js закончит фоновую подгрузку ссылок: иначе следующий переход её
+  // обрывает, и Safari (WebKit) пишет прерванные запросы в консоль как ошибки
+  await page.waitForLoadState("networkidle");
   const problems = await page.evaluate(() => {
     const out: string[] = [];
     const vw = document.documentElement.clientWidth;

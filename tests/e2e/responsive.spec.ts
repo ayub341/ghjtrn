@@ -16,6 +16,7 @@ for (const size of SIZES) {
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     for (const path of PAGES) {
       await page.goto(path);
+      await page.waitForLoadState("networkidle"); // см. devices.spec.ts: не обрываем фоновую подгрузку
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${path}: горизонтальная прокрутка`).toBeLessThanOrEqual(0);
     }
