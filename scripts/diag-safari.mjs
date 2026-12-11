@@ -1,0 +1,63 @@
+import { webkit } from "@playwright/test";
+const base = "http://localhost:3100";
+const out = [];
+const say = (s) => { console.log(s); out.push(s); };
+const race = (p, ms, v) => Promise.race([p, new Promise((r) => setTimeout(() => r(v), ms))]);
+const browser = await webkit.launch();
+say("webkit " + browser.version());
+async function run(name, o = {}) {
+  const b = await webkit.launch();
+  const ctx = await b.newContext({ viewport: { width: o.w ?? 1440, height: o.h ?? 900 }, javaScriptEnabled: o.js ?? true, reducedMotion: o.reduced ? "reduce" : undefined });
+  const page = await ctx.newPage();
+  const t0 = Date.now(), pending = new Map(), slow = [], cons = [];
+  page.on("request", (r) => pending.set(r, Date.now() - t0));
+  page.on("requestfinished", (r) => { const d = Date.now() - t0 - pending.get(r); if (d > 3000) slow.push(`${r.url().slice(21, 110)} ${d}ms`); pending.delete(r); });
+  page.on("requestfailed", (r) => { pending.delete(r); });
+  page.on("crash", () => cons.push("CRASH")); page.on("pageerror", (e) => cons.push(e.message)); page.on("console", (m) => m.type() === "error" && cons.push(m.text().slice(0, 120)));
+  let dcl = "-"; page.on("domcontentloaded", () => { dcl = Date.now() - t0; });
+  if (o.abort) await page.route((u) => o.abort.test(u.href), (r) => r.abort());
+  if (o.html) await page.route(base + (o.path ?? "/"), async (r) => { const res = await r.fetch(); r.fulfill({ response: res, body: o.html(await res.text()) }); });
+  let ok = true; try { await page.goto(base + (o.path ?? "/"), { timeout: 15000 }); } catch { ok = false; }
+  const ms = Date.now() - t0;
+  say(`${ok ? "OK  " : "HANG"} ${name} load=${ms} dcl=${dcl}${cons.length ? " err:" + cons.slice(0, 3).join(" | ") : ""}`);
+  if (slow.length) say("   slow: " + slow.slice(0, 4).join("; "));
+  if (!ok) {
+    say("   pending: " + ([...pending].map(([r, t]) => `${r.resourceType()} ${r.url().slice(21, 110)} @${t}`).join("; ") || "none"));
+    const ev = (f) => race(page.evaluate(f).catch((e) => "ERR " + e.message.slice(0, 80)), 4000, "MAIN THREAD BLOCKED");
+    say("   state: " + JSON.stringify(await ev(() => ({ rs: document.readyState, y: scrollY, imgs: [...document.images].filter((i) => !i.complete).map((i) => [i.currentSrc.slice(21, 90), i.loading, Math.round(i.getBoundingClientRect().top)]) }))));
+  }
+  await race(b.close(), 5000);
+  return ok;
+}
+const css = (s) => ({ html: (h) => h.replace("</head>", `<style>${s}</style></head>`) });
+const drop = (re) => ({ html: (h) => h.replace(re, "") });
+await run("warm-390", { w: 390, h: 844 });
+await run("base"); await run("base again");
+await run("1366x768", { h: 768, w: 1366 }); await run("1366x1024", { h: 1024, w: 1366 });
+await run("no JS", { js: false });
+await run("no scripts", { abort: /\.js/ });
+await run("no rsc prefetch", { abort: /_rsc=/ });
+await run("no images", { abort: /_next\/image/ });
+await run("no charyn", { abort: /charyn/ });
+await run("no fonts", { abort: /woff/ });
+await run("no css", { abort: /\.css/ });
+await run("no lazy", { html: (h) => h.replaceAll('loading="lazy"', "") });
+await run("drop charyn img", drop(/<img[^>]*charyn[^>]*>/));
+await run("no gradients", css("[class*=bg-gradient]{background:none!important}"));
+await run("no transitions", css("*{transition:none!important}"));
+await run("no smooth", css("html{scroll-behavior:auto!important}"));
+await run("no balance", css("*{text-wrap:wrap!important}"));
+await run("no sticky", css("*{position:static!important}"));
+await run("no shadow", css("*{box-shadow:none!important}"));
+await run("no overflow clip", css("*{overflow:visible!important}"));
+await run("no table", css("table{display:none!important}"));
+await run("no datalist/form", css("form{display:none!important}"));
+await run("no mosaic", css("[aria-labelledby=popular-title]{display:none!important}"));
+await run("no departures", css("[aria-labelledby=dep]{display:none!important}"));
+await run("only charyn row", css("#main>*:not([aria-labelledby=dep]){display:none!important}"));
+await run("reduced", { reduced: true });
+await run("charyn file", { path: "/photos/charyn.jpg" });
+for (const w of [384, 640, 750, 828, 1080]) await run("charyn w" + w, { path: `/_next/image?url=%2Fphotos%2Fcharyn.jpg&w=${w}&q=75` });
+await run("base end");
+console.log("::notice title=DIAG::" + out.join("\n").replaceAll("%", "%25").replaceAll("\n", "%0A"));
+process.exit(0);
