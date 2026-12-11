@@ -13,22 +13,22 @@ export function SearchForm({ destinations }: { destinations: { name: string; cou
   const minDate = addDays(toISODate(new Date()), MIN_DAYS_BEFORE_DEPARTURE);
   const chips = [["", "Все туры"], ...Object.entries(TOUR_TYPES)] as [string, string][];
   return (
-    <form action="/tours" method="get" role="search" aria-label="Поиск туров" className="rounded-xl bg-white p-4 shadow-card md:p-6">
+    <form action="/tours" method="get" role="search" aria-label="Поиск туров" className="rounded-xl border border-divider bg-card p-4 shadow-card md:p-5">
       {/* min-w-0: у fieldset по умолчанию min-width: min-content — без этого ряд чипов растягивал страницу */}
       <fieldset className="min-w-0">
         <legend className="sr-only">Тип отдыха</legend>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
           {chips.map(([value, label]) => (
-            <label key={value || "all"} className="shrink-0 cursor-pointer">
+            <label key={value || "all"} className="relative shrink-0 cursor-pointer">
               <input type="radio" name="type" value={value} defaultChecked={value === ""} className="peer sr-only" />
-              <span className="inline-flex min-h-11 items-center rounded-full bg-brand-50 px-5 py-2.5 text-[15px] font-semibold text-ink transition-colors peer-checked:bg-brand-700 peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent-500 hover:bg-brand-100 peer-checked:hover:bg-brand-700">
+              <span className="inline-flex min-h-11 items-center rounded-md bg-surface px-4 py-2.5 text-[15px] font-medium text-ink transition-colors peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:bg-primary-soft peer-checked:hover:bg-primary">
                 {label}
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-4 pt-5 sm:grid-cols-3 sm:items-end lg:grid-cols-[1.14fr_1fr_0.93fr_auto]">
+      <div className="grid gap-3 pt-4 sm:grid-cols-3 sm:items-end lg:grid-cols-[1.14fr_1fr_0.93fr_auto]">
         <Field label="Куда" name="q" tone="muted">
           {(p) => (
             <>

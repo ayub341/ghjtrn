@@ -4,9 +4,9 @@ import { ChevronDownIcon } from "@/components/icons";
 
 /** Поле ввода из макета: высота ~49 px, рамка #b9cbcb, скругление 12 px. */
 export const inputClass = cn(
-  "block w-full min-h-[49px] rounded-md border border-line bg-white px-4 py-3 text-[16px] text-ink",
+  "block w-full min-h-[49px] rounded-md border border-line bg-card px-4 py-3 text-[16px] text-ink",
   "placeholder:text-placeholder transition-colors",
-  "focus:border-brand-700 focus:outline-none focus:ring-3 focus:ring-brand-700/15",
+  "focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary/15",
   "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/10",
   "disabled:bg-surface disabled:text-muted",
 );
@@ -69,9 +69,9 @@ export function Checkbox({ label, className, ...props }: ComponentProps<"input">
         <input
           type="checkbox"
           {...props}
-          className="peer size-[22px] cursor-pointer appearance-none rounded-[6px] border-[1.6px] border-brand-700 bg-white transition-colors checked:bg-brand-700 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent-500"
+          className="peer size-[22px] cursor-pointer appearance-none rounded-[6px] border-[1.6px] border-primary bg-card transition-colors checked:bg-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
         />
-        <svg viewBox="0 0 16 16" className="pointer-events-none absolute inset-0 m-auto size-3.5 text-white opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 16 16" className="pointer-events-none absolute inset-0 m-auto size-3.5 text-on-primary opacity-0 peer-checked:opacity-100" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M3 8.5l3 3 7-7" />
         </svg>
       </span>
@@ -82,8 +82,8 @@ export function Checkbox({ label, className, ...props }: ComponentProps<"input">
 
 export function Alert({ tone = "info", children }: { tone?: "info" | "success" | "error"; children: ReactNode }) {
   const styles = {
-    info: "bg-brand-100 text-brand-900",
-    success: "bg-success-bg text-brand-900 border border-brand-700/20",
+    info: "bg-primary-soft text-primary-strong",
+    success: "bg-primary-soft text-primary-strong border border-primary/20",
     error: "bg-danger-bg text-danger border border-danger/20",
   }[tone];
   return (

@@ -46,7 +46,7 @@ export function BookingStarter({
           <p className="text-[14px] text-muted">Итого за {travelersLabel(adults, children)}</p>
           {children > 0 && <p className="text-[13px] text-muted">детский тариф — 70 % ({plural(children, ["ребёнок", "ребёнка", "детей"])})</p>}
         </div>
-        <p className="font-display text-[24px] font-extrabold text-ink" data-testid="starter-total">{formatPrice(total)}</p>
+        <p className="font-display text-[24px] font-bold text-ink" data-testid="starter-total">{formatPrice(total)}</p>
       </div>
       <Button type="submit" variant="accent" size="lg" className="w-full">Забронировать</Button>
     </form>

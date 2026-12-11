@@ -38,7 +38,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
         {state.message && <Alert tone="error">{state.message}</Alert>}
         {Object.keys(e).length > 0 && <Alert tone="error">Проверьте выделенные поля.</Alert>}
 
-        <section className="rounded-xl bg-white p-6 md:p-8">
+        <section className="rounded-xl bg-card p-6 md:p-8">
           <h2 className="text-[22px] font-bold">Поездка</h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <Field label="Дата вылета" name="date" error={e.date} className="sm:col-span-3">
@@ -65,7 +65,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
           </div>
         </section>
 
-        <section className="rounded-xl bg-white p-6 md:p-8">
+        <section className="rounded-xl bg-card p-6 md:p-8">
           <h2 className="text-[22px] font-bold">Контактные данные</h2>
           <p className="mt-1 text-[15px] text-muted">На этот email придёт подтверждение и документы.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -84,7 +84,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
           </div>
         </section>
 
-        <section className="rounded-xl bg-white p-6 md:p-8">
+        <section className="rounded-xl bg-card p-6 md:p-8">
           <h2 className="text-[22px] font-bold">Оплата</h2>
           <fieldset className="mt-5 grid gap-3 sm:grid-cols-2" aria-describedby={e.payment ? "payment-error" : undefined}>
             <legend className="sr-only">Способ оплаты</legend>
@@ -92,8 +92,8 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
               { value: "now", title: "Оплатить сейчас", text: "Учебная оплата: имитация успешного платежа, данные карты не нужны." },
               { value: "later", title: "Оплатить позже", text: "Бронь сохранится, оплатить можно в личном кабинете до вылета." },
             ].map((o) => (
-              <label key={o.value} className="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-brand-700 has-[:checked]:bg-brand-100">
-                <input type="radio" name="payment" value={o.value} defaultChecked={(v.payment ?? "now") === o.value} onChange={() => setPayment(o.value)} className="mt-1 size-5 accent-brand-700" />
+              <label key={o.value} className="flex cursor-pointer gap-3 rounded-lg border border-line p-4 has-[:checked]:border-primary has-[:checked]:bg-primary-soft">
+                <input type="radio" name="payment" value={o.value} defaultChecked={(v.payment ?? "now") === o.value} onChange={() => setPayment(o.value)} className="mt-1 size-5 accent-primary" />
                 <span>
                   <span className="block font-semibold">{o.title}</span>
                   <span className="mt-1 block text-[14px] text-muted">{o.text}</span>
@@ -103,13 +103,13 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
           </fieldset>
           {e.payment && <p id="payment-error" className="mt-2 text-[13px] text-danger">{e.payment}</p>}
           <div className="mt-4">
-            <Checkbox name="agree" defaultChecked={v.agree === "on"} label={<>Принимаю <Link href="/terms" className="font-semibold text-brand-700 underline" target="_blank">условия бронирования</Link></>} />
+            <Checkbox name="agree" defaultChecked={v.agree === "on"} label={<>Принимаю <Link href="/terms" className="font-semibold text-primary underline" target="_blank">условия бронирования</Link></>} />
             {e.agree && <p className="text-[13px] font-medium text-danger" role="alert">{e.agree}</p>}
           </div>
         </section>
       </div>
 
-      <aside className="rounded-xl bg-white p-6 shadow-soft lg:sticky lg:top-6 md:p-7">
+      <aside className="rounded-xl bg-card p-6 shadow-soft lg:sticky lg:top-20 md:p-7">
         <h2 className="text-[20px] font-bold">{tour.title}</h2>
         <dl className="mt-4 text-[15px]">
           {[
@@ -126,7 +126,7 @@ export function CheckoutForm({ tour, departures, defaults }: Props) {
         </dl>
         <div className="flex items-center justify-between border-t-[1.6px] border-ink pt-4">
           <span className="font-semibold">Итого к оплате</span>
-          <span className="font-display text-[24px] font-extrabold" data-testid="checkout-total">{formatPrice(total)}</span>
+          <span className="font-display text-[24px] font-bold" data-testid="checkout-total">{formatPrice(total)}</span>
         </div>
         <SubmitButton variant="accent" className="mt-6 w-full" pendingText="Бронируем…">
           {payment === "now" ? "Оплатить и забронировать" : "Забронировать"}

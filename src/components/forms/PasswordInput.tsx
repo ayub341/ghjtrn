@@ -12,7 +12,7 @@ export function PasswordInput(props: ComponentProps<"input">) {
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        className="min-h-11 shrink-0 rounded-md border border-line bg-white px-4 text-[14px] font-semibold text-brand-700 hover:bg-brand-100"
+        className="min-h-11 shrink-0 rounded-md border border-line bg-card px-4 text-[14px] font-semibold text-primary hover:bg-primary-soft"
         aria-pressed={visible}
         aria-label={visible ? "Скрыть пароль" : "Показать пароль"}
       >

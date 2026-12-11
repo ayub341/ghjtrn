@@ -16,12 +16,12 @@ export default async function RegisterPage({ searchParams }: Props) {
   if (await getCurrentUser()) redirect(next);
   return (
     <AuthLayout title="Ваши поездки в одном аккаунте" text="Сохраняйте туры, следите за бронированиями и меняйте планы без звонков.">
-      <h1 className="text-[30px] font-extrabold tracking-[-0.8px] text-ink md:text-[36px]">Создайте аккаунт</h1>
+      <h1 className="text-[30px] font-bold tracking-[-0.8px] text-ink md:text-[36px]">Создайте аккаунт</h1>
       <p className="pt-3 text-[16px] text-muted">Это займёт меньше минуты</p>
       <RegisterForm next={next} />
       <p className="pt-7 text-[15px] text-muted">
         Уже есть аккаунт?{" "}
-        <Link href={`/login${q.next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-brand-700 hover:underline">Войти</Link>
+        <Link href={`/login${q.next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-primary hover:underline">Войти</Link>
       </p>
     </AuthLayout>
   );

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/server/auth";
 import { listBookings } from "@/server/bookings";
 import { BookingItem } from "@/components/sections/BookingItem";
-import { TravelArt } from "@/components/sections/TravelArt";
+import { Photo } from "@/components/ui/Photo";
+import { tourPhotos } from "@/lib/gallery";
 import { ButtonLink } from "@/components/ui/Button";
 import { formatDate, formatDateRange, formatPrice, formatWeekday, travelersLabel } from "@/lib/format";
 import { toISODate, upcomingDepartures } from "@/lib/booking-rules";
@@ -17,7 +18,7 @@ export default async function AccountPage() {
 
   if (bookings.length === 0) {
     return (
-      <div className="rounded-xl bg-white p-8 text-center md:p-12">
+      <div className="rounded-xl bg-card p-8 text-center md:p-12">
         <h2 className="font-display text-[24px] font-bold">Пока нет поездок</h2>
         <p className="mx-auto mt-2 max-w-md text-muted">Выберите тур в каталоге — после бронирования он появится здесь.</p>
         <ButtonLink href="/tours" variant="accent" size="lg" className="mt-6">Выбрать тур</ButtonLink>
@@ -47,7 +48,7 @@ export default async function AccountPage() {
             departures: Array.from(new Set([b.startDate, ...upcomingDepartures(b.tour.weekday)]))
               .sort()
               .map((d) => ({ value: d, label: `${formatDate(d)}, ${formatWeekday(d)}` })),
-            art: <TravelArt scene={b.tour.destination.scene} gradient={b.tour.destination.gradient} />,
+            art: <Photo id={tourPhotos(b.tour.slug, b.tour.destination.slug)[0]} alt="" sizes="(min-width: 768px) 200px, 100vw" />,
           }}
         />
       ))}

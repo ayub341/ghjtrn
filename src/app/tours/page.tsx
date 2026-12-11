@@ -48,15 +48,15 @@ export default async function ToursPage({ searchParams }: Props) {
       <PageHero title="Туры" subtitle={subtitle(filters, destination?.name ?? null)} />
       <main id="main" className="container-page flex flex-col gap-6 pt-6 pb-16 md:pt-10 md:pb-20 lg:flex-row lg:items-start lg:gap-8">
         {/* Фильтры: на компьютере — колонка слева, на телефоне — раскрывающийся блок */}
-        <FiltersPanel className="group rounded-xl bg-white lg:w-[300px] lg:shrink-0">
+        <FiltersPanel className="group rounded-xl border border-divider bg-card lg:w-[270px] lg:shrink-0">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-6 py-4 lg:hidden [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-2 font-display text-[18px] font-bold">
               <FilterIcon className="size-5" /> Фильтры{activeCount > 0 && ` · ${activeCount}`}
             </span>
-            <span className="text-[14px] font-semibold text-brand-700 group-open:hidden">Показать</span>
-            <span className="hidden text-[14px] font-semibold text-brand-700 group-open:inline">Скрыть</span>
+            <span className="text-[14px] font-semibold text-primary group-open:hidden">Показать</span>
+            <span className="hidden text-[14px] font-semibold text-primary group-open:inline">Скрыть</span>
           </summary>
-          <form id="filters" action="/tours" method="get" className="flex flex-col gap-7 px-6 pb-7 lg:p-7">
+          <form id="filters" action="/tours" method="get" className="flex flex-col gap-6 px-6 pb-6 lg:p-6">
             <h2 className="hidden font-display text-[20px] font-bold text-ink lg:block">Фильтры</h2>
             {/* Параметры поиска с главной сохраняются при смене фильтров */}
             {filters.q && <input type="hidden" name="q" value={filters.q} />}
@@ -86,7 +86,7 @@ export default async function ToursPage({ searchParams }: Props) {
             <div className="flex flex-col gap-3">
               <Button type="submit" variant="primary" className="w-full">Применить</Button>
               {hasAnyFilter && (
-                <Link href="/tours" className="text-center text-[15px] font-semibold text-brand-700 hover:underline">Сбросить фильтры</Link>
+                <Link href="/tours" className="text-center text-[15px] font-semibold text-primary hover:underline">Сбросить фильтры</Link>
               )}
             </div>
           </form>
@@ -107,10 +107,10 @@ export default async function ToursPage({ searchParams }: Props) {
           {tours.length > 0 ? (
             tours.map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} query={carryQuery} />)
           ) : (
-            <div className="rounded-xl bg-white p-8 text-center md:p-12">
+            <div className="rounded-xl bg-card p-8 text-center md:p-12">
               <h2 className="font-display text-[22px] font-bold">Ничего не нашлось</h2>
               <p className="mx-auto mt-2 max-w-md text-muted">Попробуйте увеличить бюджет, выбрать другую длительность или снять часть фильтров.</p>
-              <Link href="/tours" className="mt-6 inline-block font-semibold text-brand-700 hover:underline">Показать все туры</Link>
+              <Link href="/tours" className="mt-6 inline-block font-semibold text-primary hover:underline">Показать все туры</Link>
             </div>
           )}
         </section>
