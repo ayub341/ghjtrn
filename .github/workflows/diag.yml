@@ -1,7 +1,7 @@
 name: Диагностика Safari
 on:
   push:
-    branches: [diag/safari]
+    branches: [diag/safari-2]
 jobs:
   diag:
     runs-on: ubuntu-latest
