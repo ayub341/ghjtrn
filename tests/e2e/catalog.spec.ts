@@ -3,8 +3,8 @@ import { money } from "./helpers";
 
 test("главная: поиск ведёт в каталог с параметрами", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Найдите путь, который вам по душе" })).toBeVisible();
-  await expect(page.locator('a[href^="/destinations/"]')).toHaveCount(4);
+  await expect(page.getByRole("heading", { name: "Туры с вылетом из Алматы" })).toBeVisible();
+  await expect(page.locator('section[aria-labelledby="popular-title"] a[href^="/destinations/"]')).toHaveCount(6);
   await page.getByLabel("Куда").fill("Стамбул");
   await page.getByLabel("Путешественники").selectOption("3");
   await page.getByRole("button", { name: "Найти туры" }).click();

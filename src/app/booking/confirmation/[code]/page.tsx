@@ -37,15 +37,13 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
 
   return (
     <>
-      <div className="bg-brand-900 pb-[88px] md:pb-[120px]">
-        <Header />
-      </div>
-      <main id="main" className="mx-auto -mt-[72px] w-full max-w-[1000px] px-4 pb-16 md:-mt-[88px] md:px-8 md:pb-24">
-        <section className="rounded-2xl bg-white px-6 py-10 text-center shadow-soft md:px-12 md:py-14">
-          <div className="mx-auto flex size-[88px] items-center justify-center rounded-full bg-brand-100 text-brand-700">
+      <Header />
+      <main id="main" className="mx-auto w-full max-w-[1000px] px-4 pt-8 pb-16 md:pt-12 md:px-8 md:pb-24">
+        <section className="rounded-2xl bg-card px-6 py-10 text-center shadow-soft md:px-12 md:py-14">
+          <div className="mx-auto flex size-[88px] items-center justify-center rounded-full bg-primary-soft text-primary">
             {cancelled ? <span className="text-[40px] font-bold text-muted" aria-hidden>×</span> : <CheckIcon className="size-11" />}
           </div>
-          <h1 className="pt-7 text-[30px] leading-[1.1] font-extrabold tracking-[-1px] text-ink md:text-[44px]">
+          <h1 className="pt-7 text-[30px] leading-[1.1] font-bold tracking-[-0.6px] text-ink md:text-[44px]">
             {cancelled ? "Бронь отменена" : "Поездка забронирована"}
           </h1>
           <p className="mx-auto max-w-[520px] pt-4 text-[17px] leading-[1.5] text-muted md:text-[18px]">
@@ -55,12 +53,12 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
           </p>
           <div className="mt-7 inline-flex items-center gap-3 rounded-full bg-surface px-6 py-3">
             <span className="text-[14px] text-muted">Номер брони</span>
-            <span className="font-display text-[18px] font-extrabold tracking-[1px] text-ink" data-testid="booking-code">{booking.code}</span>
+            <span className="font-display text-[18px] font-bold tracking-[1px] text-ink" data-testid="booking-code">{booking.code}</span>
           </div>
         </section>
 
         <div className="grid gap-6 pt-8 md:grid-cols-[442fr_342fr]">
-          <section className="rounded-xl bg-white p-6 md:p-8">
+          <section className="rounded-xl bg-card p-6 md:p-8">
             <h2 className="text-[22px] font-bold">Детали поездки</h2>
             <dl className="pt-6">
               {rows.map(([k, val]) => (
@@ -72,10 +70,10 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
             </dl>
             <div className="flex items-center justify-between border-t-[1.6px] border-ink pt-5">
               <span className="font-semibold">{booking.paymentStatus === "paid" ? "Итого оплачено" : "Итого к оплате"}</span>
-              <span className="font-display text-[24px] font-extrabold" data-testid="booking-total">{formatPrice(booking.total)}</span>
+              <span className="font-display text-[24px] font-bold" data-testid="booking-total">{formatPrice(booking.total)}</span>
             </div>
           </section>
-          <section className="rounded-xl bg-white p-6 md:p-8">
+          <section className="rounded-xl bg-card p-6 md:p-8">
             <h2 className="text-[22px] font-bold">Что дальше</h2>
             <ol className="flex flex-col gap-6 pt-6">
               {NEXT_STEPS.map((s, i) => (
@@ -88,7 +86,7 @@ export default async function ConfirmationPage({ params }: { params: Promise<{ c
                 </li>
               ))}
             </ol>
-            <Link href="/account" className="mt-6 inline-block font-semibold text-brand-700 hover:underline">Открыть кабинет →</Link>
+            <Link href="/account" className="mt-6 inline-block font-semibold text-primary hover:underline">Открыть кабинет →</Link>
           </section>
         </div>
 

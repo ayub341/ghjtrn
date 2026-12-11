@@ -3,12 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { TravelArt } from "@/components/sections/TravelArt";
 import { TourCard } from "@/components/sections/TourCard";
-import { ArrowLeftIcon, PassportIcon, PlaneIcon, SunIcon } from "@/components/icons";
-import { getDestination, toursByDestination } from "@/server/tours";
+import { HotelCard } from "@/components/sections/HotelCard";
+import { Photo } from "@/components/ui/Photo";
+import { ArrowLeftIcon } from "@/components/icons";
+import { destinationPhotos } from "@/lib/gallery";
+import { HOTELS } from "@/lib/hotels";
+import { MONTHS, SEASONS } from "@/lib/seasons";
+import { getDestination, getTour, toursByDestination } from "@/server/tours";
 import { getCurrentUser } from "@/server/auth";
 import { favoriteIds } from "@/server/favorites";
+import { cn } from "@/lib/cn";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,54 +26,59 @@ export default async function DestinationPage({ params }: Props) {
   const destination = getDestination((await params).slug);
   if (!destination) notFound();
   const tours = toursByDestination(destination.slug);
+  const hotels = HOTELS.filter((h) => h.destination === destination.slug);
   const user = await getCurrentUser();
   const favorites = favoriteIds(user?.id);
-  const facts = [
-    { icon: SunIcon, label: "Лучшее время", value: destination.bestSeason },
-    { icon: PlaneIcon, label: "В пути", value: destination.flightTime },
-    { icon: PassportIcon, label: "Виза для граждан РК", value: destination.visa },
-  ];
+  const [cover, ...rest] = destinationPhotos(destination.slug);
+  const facts = [["Лучшее время", destination.bestSeason], ["В пути", destination.flightTime], ["Виза для граждан РК", destination.visa]];
 
   return (
     <>
-      <section className="relative isolate overflow-hidden">
-        <div className="absolute inset-0 -z-10"><TravelArt scene={destination.scene} gradient={destination.gradient} /></div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-900/70 via-brand-900/20 to-brand-900/70" />
-        <Header transparent />
-        <div className="container-page pt-6 pb-14 md:pt-16 md:pb-24">
-          <Link href="/destinations" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-white/90 hover:text-white">
-            <ArrowLeftIcon className="size-4" /> Все направления
-          </Link>
-          <h1 className="mt-4 text-[40px] leading-tight font-extrabold tracking-[-1.5px] text-white md:text-[64px]">{destination.name}</h1>
-          <p className="mt-2 text-[18px] font-medium text-white/90 md:text-[20px]">{destination.country}</p>
-          <p className="mt-4 max-w-[560px] text-[17px] leading-[1.5] text-white md:text-[18px]">{destination.summary}</p>
+      <Header />
+      <section className="relative h-[340px] md:h-[440px]">
+        <Photo id={cover} sizes="100vw" priority />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/30" aria-hidden />
+        <div className="container-page relative flex h-full flex-col justify-between py-4 text-white md:pb-8">
+          <Link href="/destinations" className="inline-flex min-h-11 items-center gap-2 self-start text-[15px] font-medium hover:underline"><ArrowLeftIcon className="size-4" /> Все направления</Link>
+          <div>
+            <h1 className="text-[38px] leading-none font-bold tracking-[-0.8px] md:text-[56px]">{destination.name}</h1>
+            <p className="mt-3 max-w-[56ch] text-[17px] text-white/95">{destination.country}. {destination.summary}</p>
+          </div>
         </div>
       </section>
-      <main id="main" className="container-page pt-10 pb-16 md:pt-16">
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-          <section className="rounded-xl bg-white p-6 md:p-8">
-            <h2 className="text-[22px] font-bold">О направлении</h2>
-            <p className="mt-3 text-[16px] leading-[1.6] text-muted">{destination.description}</p>
-          </section>
-          <ul className="flex flex-col gap-3 rounded-xl bg-white p-6 md:p-8">
-            {facts.map(({ icon: Icon, label, value }) => (
-              <li key={label} className="flex items-start gap-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-100 text-brand-700"><Icon className="size-5" /></span>
-                <span>
-                  <span className="block text-[13px] font-semibold text-muted">{label}</span>
-                  <span className="block font-semibold text-ink">{value}</span>
-                </span>
-              </li>
-            ))}
-            <li className="pt-1 text-[13px] text-muted">Правила въезда могут меняться — проверяйте их перед поездкой.</li>
-          </ul>
-        </div>
-        <section className="mt-12" aria-labelledby="tours-title">
-          <h2 id="tours-title" className="text-[28px] font-extrabold tracking-[-0.8px] md:text-[32px]">Туры: {destination.name}</h2>
-          <div className="mt-6 flex flex-col gap-5">
-            {tours.map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} />)}
+      <main id="main" className="pb-16">
+        <dl className="border-b border-divider bg-card">
+          <div className="container-page grid sm:grid-cols-3 sm:divide-x sm:divide-divider">
+            {facts.map(([k, v]) => <div key={k} className="py-4 sm:px-6 sm:first:pl-0"><dt className="text-[13px] text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div>)}
           </div>
+        </dl>
+        <div className="container-page grid gap-8 pt-10 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+          <section>
+            <h2 className="text-[24px] font-bold">О направлении</h2>
+            <p className="mt-3 max-w-[62ch] text-[17px] leading-[1.65]">{destination.description}</p>
+            <h3 className="mt-7 text-[15px] font-semibold">Сезон</h3>
+            <ol className="mt-2 grid grid-cols-12 gap-1">
+              {MONTHS.map((m, i) => {
+                const good = SEASONS[destination.slug]?.includes(i + 1);
+                return <li key={m} className="relative text-center text-[12px] text-muted"><span className={cn("mb-1 block h-4 rounded-sm", good ? "bg-primary" : "bg-surface")} /><span aria-hidden>{m}</span><span className="sr-only">{m}: {good ? "лучшее время" : "не сезон"}</span></li>;
+              })}
+            </ol>
+            <p className="mt-4 text-[14px] text-muted">Правила въезда могут меняться — проверяйте их перед поездкой.</p>
+          </section>
+          <div className="grid h-[300px] grid-cols-3 grid-rows-2 gap-2 overflow-hidden rounded-xl md:h-[380px]">
+            {rest.slice(0, 3).map((id, i) => <div key={id} className={cn("relative", i === 0 ? "col-span-2 row-span-2" : "")}><Photo id={id} sizes={i === 0 ? "420px" : "210px"} /></div>)}
+          </div>
+        </div>
+        <section className="container-page pt-12" aria-labelledby="tours-title">
+          <h2 id="tours-title" className="text-[24px] font-bold">Туры: {destination.name}</h2>
+          <div className="mt-5 flex flex-col gap-4">{tours.map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} />)}</div>
         </section>
+        {hotels.length > 0 && (
+          <section className="container-page pt-12">
+            <h2 className="text-[24px] font-bold">Где жить</h2>
+            <div className={cn("mt-5 grid gap-4", hotels.length > 1 && "md:grid-cols-2")}>{hotels.map((h) => <HotelCard key={h.slug} hotel={h} wide place={h.area} price={Math.min(...h.tours.map((t) => getTour(t)?.price ?? Infinity))} />)}</div>
+          </section>
+        )}
       </main>
       <Footer />
     </>

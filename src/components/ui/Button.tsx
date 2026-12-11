@@ -4,8 +4,8 @@ import { cn } from "@/lib/cn";
 
 /**
  * Кнопки из макета Figma:
- * accent  — оранжевая (#f2a541): «Найти туры», «Забронировать», «Создать аккаунт»
- * primary — бирюзовая (#0b6e6e): «Применить», «Войти», «На главную»
+ * accent  — цвет маркировки тропы (cta): «Найти туры», «Забронировать», «Создать аккаунт»
+ * primary — основной (primary): «Применить», «Войти», «На главную»
  * outline — белая с рамкой: «Смотреть другие туры», «Показать»
  * light   — белая «таблетка» в шапке: «Войти»
  * soft    — мятная (#eaf1f0): неактивные чипы
@@ -14,12 +14,12 @@ export type ButtonVariant = "accent" | "primary" | "outline" | "light" | "soft" 
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  accent: "bg-accent-500 text-ink font-bold hover:bg-accent-600",
-  primary: "bg-brand-700 text-white font-semibold hover:bg-brand-900",
-  outline: "bg-white text-brand-700 font-semibold border border-brand-700 hover:bg-brand-100",
-  light: "bg-white text-brand-900 font-semibold rounded-full! hover:bg-brand-100",
-  soft: "bg-brand-50 text-ink font-semibold hover:bg-brand-100",
-  danger: "bg-white text-danger font-semibold border border-danger/40 hover:bg-danger-bg",
+  accent: "bg-cta text-on-cta font-semibold hover:bg-cta-hover",
+  primary: "bg-primary text-on-primary font-semibold hover:bg-primary-strong",
+  outline: "bg-card text-primary font-semibold border border-primary hover:bg-primary-soft",
+  light: "bg-card text-ink font-semibold hover:bg-surface",
+  soft: "bg-primary-soft text-ink font-semibold hover:bg-primary-soft",
+  danger: "bg-card text-danger font-semibold border border-danger/40 hover:bg-danger-bg",
 };
 
 const sizes: Record<ButtonSize, string> = {

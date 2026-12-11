@@ -32,7 +32,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
     <>
       <PageHero title="Оформление брони" subtitle="Проверьте детали и укажите контакты — это займёт пару минут" />
       <main id="main" className="container-page pt-6 pb-16 md:pt-10">
-        <Link href={`/tours/${tour.slug}`} className="mb-4 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-brand-700 hover:underline">
+        <Link href={`/tours/${tour.slug}`} className="mb-4 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-primary hover:underline">
           <ArrowLeftIcon className="size-4" /> Вернуться к туру
         </Link>
         <CheckoutForm

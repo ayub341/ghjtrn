@@ -16,14 +16,14 @@ export default async function LoginPage({ searchParams }: Props) {
   if (await getCurrentUser()) redirect(next);
   return (
     <AuthLayout title="С возвращением" text="Войдите, чтобы увидеть сохранённые туры и свои бронирования.">
-      <h1 className="text-[30px] font-extrabold tracking-[-0.8px] text-ink md:text-[36px]">Вход в аккаунт</h1>
+      <h1 className="text-[30px] font-bold tracking-[-0.8px] text-ink md:text-[36px]">Вход в аккаунт</h1>
       <p className="pt-3 text-[16px] text-muted">
         {q.next ? "Чтобы продолжить, войдите в аккаунт" : "Введите email и пароль"}
       </p>
       <LoginForm next={next} notice={q.reset ? "Пароль обновлён. Войдите с новым паролем." : undefined} />
       <p className="pt-7 text-[15px] text-muted">
         Нет аккаунта?{" "}
-        <Link href={`/register${q.next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-brand-700 hover:underline">
+        <Link href={`/register${q.next ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-primary hover:underline">
           Зарегистрироваться
         </Link>
       </p>

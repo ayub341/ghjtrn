@@ -1,25 +1,23 @@
 import Link from "next/link";
 import type { Destination } from "@/server/tours";
-import { formatPrice } from "@/lib/format";
-import { TravelArt } from "./TravelArt";
+import { formatPrice, plural } from "@/lib/format";
+import { destinationPhotos } from "@/lib/gallery";
+import { Photo } from "@/components/ui/Photo";
+import { cn } from "@/lib/cn";
 
-/** Карточка направления из макета: иллюстрация 320 px, белая плашка снизу, «от … ₸». */
-export function DestinationCard({ destination }: { destination: Destination }) {
+/** Направление: фотография с подписью поверх. Размер задаёт сетка страницы через className. */
+export function DestinationCard({ destination: d, className, sizes = "(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" }: { destination: Destination; className?: string; sizes?: string }) {
   return (
-    <Link
-      href={`/destinations/${destination.slug}`}
-      className="group relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-xl p-5 transition-transform duration-200 hover:-translate-y-1 md:min-h-[320px]"
-    >
-      <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-        <TravelArt scene={destination.scene} gradient={destination.gradient} />
-      </div>
-      <div className="relative rounded-lg bg-white p-4">
-        <h3 className="font-display text-[20px] font-bold text-ink">{destination.name}</h3>
-        <p className="pt-1 text-[14px] text-muted">{destination.country}</p>
-        {destination.minPrice !== null && (
-          <p className="pt-3 text-[14px] font-semibold text-brand-700">от {formatPrice(destination.minPrice)}</p>
-        )}
-      </div>
+    <Link href={`/destinations/${d.slug}`} className={cn("group relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-xl", className)}>
+      <Photo id={destinationPhotos(d.slug)[0]} sizes={sizes} alt="" className="transition-transform duration-500 group-hover:scale-[1.03]" />
+      <span className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/80 to-transparent" aria-hidden />
+      <span className="relative flex items-end justify-between gap-3 p-4 text-white md:p-5">
+        <span>
+          <span className="block text-[20px] leading-tight font-bold">{d.name}</span>
+          <span className="block text-[14px] text-white/90">{d.country} · {d.tourCount} {plural(d.tourCount, ["тур", "тура", "туров"])}</span>
+        </span>
+        {d.minPrice !== null && <span className="shrink-0 text-[15px] font-semibold">от {formatPrice(d.minPrice)}</span>}
+      </span>
     </Link>
   );
 }

@@ -111,7 +111,18 @@ CREATE TABLE IF NOT EXISTS feedback (
  * с ошибкой «database is locked».
  */
 export function setupDatabase(db: DatabaseSync): void {
-  db.exec("PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  db.exec("PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
+  // busy_timeout не действует на смену режима журнала: SQLite сразу отвечает «database is locked».
+  // Поэтому повторяем сами, пока соседний процесс не освободит базу.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      db.exec("PRAGMA journal_mode = WAL;");
+      break;
+    } catch (e) {
+      if (attempt >= 50 || !String(e).includes("locked")) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
   initDatabase(db);
 }
 

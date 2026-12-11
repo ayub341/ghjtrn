@@ -1,30 +1,41 @@
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import { getCurrentUser } from "@/server/auth";
 import { cn } from "@/lib/cn";
 import { DesktopNav, MobileNav } from "./NavLinks";
+import { ThemeToggle } from "./ThemeToggle";
 
-/** Логотип «Тропа» — Manrope ExtraBold 26 px, трекинг −0,5 px. */
+/** Логотип: знак — туристическая маркировка тропы (цветная полоса между двумя белыми). */
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("font-display text-[22px] font-extrabold tracking-[-0.5px] text-white md:text-[26px]", className)}>
+    <Link href="/" className={cn("flex items-center gap-2.5 font-display text-[22px] font-bold tracking-[-0.4px] text-ink", className)}>
+      <span className="flex h-6 w-[18px] flex-col overflow-hidden rounded-[3px] border border-line" aria-hidden>
+        <span className="flex-1 bg-white" /><span className="flex-1 bg-cta" /><span className="flex-1 bg-white" />
+      </span>
       Тропа
     </Link>
   );
 }
 
-/**
- * Шапка сайта. На главной лежит поверх градиента (transparent),
- * на остальных страницах — на тёмно-бирюзовом фоне (#0a4a4c), как в макете каталога.
- */
-export async function Header({ transparent = false }: { transparent?: boolean }) {
+/** Шапка: одинакова на всех страницах, закреплена сверху. */
+export async function Header() {
   const user = await getCurrentUser();
   const name = user?.name ?? null;
   return (
-    <header className={cn("relative z-20", !transparent && "bg-brand-900")}>
-      <div className={cn("container-page flex items-center justify-between", transparent ? "py-5 md:py-7" : "py-4 md:py-6")}>
+    <header className="sticky top-0 z-30 border-b border-divider bg-card">
+      <div className="container-page flex h-16 items-center gap-3 md:gap-5">
         <Logo />
-        <DesktopNav userName={name} />
-        <MobileNav userName={name} />
+        <DesktopNav />
+        <div className="ml-auto flex items-center gap-2 md:gap-3">
+          <Link href="/account/favorites" aria-label="Избранное" title="Избранное" className="hidden size-11 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink sm:flex">
+            <Heart className="size-5" aria-hidden />
+          </Link>
+          <ThemeToggle />
+          <Link href={name ? "/account" : "/login"} className="hidden min-h-11 items-center rounded-md bg-primary px-5 text-[15px] font-semibold text-on-primary hover:bg-primary-strong sm:inline-flex">
+            {name ? "Кабинет" : "Войти"}
+          </Link>
+          <MobileNav userName={name} />
+        </div>
       </div>
     </header>
   );
