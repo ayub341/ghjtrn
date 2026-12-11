@@ -3,100 +3,119 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { SearchForm } from "@/components/sections/SearchForm";
 import { DestinationCard } from "@/components/sections/DestinationCard";
-import { StepNumber } from "@/components/ui/StepNumber";
+import { DepartureBoard } from "@/components/sections/DepartureBoard";
+import { SeasonCalendar } from "@/components/sections/SeasonCalendar";
+import { HotelCard } from "@/components/sections/HotelCard";
+import { Photo } from "@/components/ui/Photo";
 import { ButtonLink } from "@/components/ui/Button";
-import { destinationNames, popularDestinations } from "@/server/tours";
+import { parseFilters } from "@/lib/catalog";
+import { upcomingDepartures } from "@/lib/booking-rules";
+import { HOTELS } from "@/lib/hotels";
+import { destinationNames, getTour, listDestinations, searchTours } from "@/server/tours";
 import { getCurrentUser } from "@/server/auth";
 
 export const dynamic = "force-dynamic";
 
-const BENEFITS = [
-  { title: "Всё в одном месте", text: "Туры, отели и билеты собраны на одном сайте, не нужно переключаться между вкладками." },
-  { title: "Понятное сравнение", text: "Цены, даты и условия показаны в одном виде, чтобы выбрать вариант без лишних шагов." },
-  { title: "Бронирование без стресса", text: "Подтверждение сразу на экране и на почте, а изменить поездку можно из личного кабинета." },
+// Мозаика: крупный слева, широкий сверху, два малых, снизу два широких
+const MOSAIC = ["md:col-span-2 md:row-span-2", "md:col-span-2", "", "", "md:col-span-2", "md:col-span-2"];
+
+const TERMS = [
+  ["Дети 2–11 лет", "70 % стоимости тура"],
+  ["Перенос и отмена", "бесплатно за 3 дня до вылета"],
+  ["Оплата", "сразу или позже, из кабинета"],
 ];
 
-/** Главная страница — экран «Главная» из Figma. */
+const h2 = "text-[24px] leading-tight font-bold tracking-[-0.4px] md:text-[30px]";
+
 export default async function HomePage() {
-  const [destinations, user] = [popularDestinations(4), await getCurrentUser()];
+  const user = await getCurrentUser();
+  const destinations = listDestinations();
+  const tours = searchTours(parseFilters({}));
+  const departures = tours
+    .map((tour) => ({ tour, date: upcomingDepartures(tour.weekday)[0] }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 6);
+  const cheap = searchTours(parseFilters({ max: "200000" })).length;
+  const month = new Date().getUTCMonth() + 1;
   return (
     <>
-      {/* Первый экран: градиент 154° и два декоративных круга, как в макете */}
-      <section
-        className="relative overflow-hidden"
-        style={{ backgroundImage: "linear-gradient(154deg, #0a4a4c 0%, #0b6e6e 55%, #3fa39a 100%)" }}
-      >
-        <div className="absolute -top-[120px] left-[calc(50%+456px)] hidden size-[420px] rounded-full bg-accent-500 opacity-90 lg:block" aria-hidden />
-        <div className="absolute -top-16 -right-24 size-56 rounded-full bg-accent-500 opacity-90 md:-top-28 md:-right-28 lg:hidden" aria-hidden />
-        <div className="absolute top-[406px] left-[calc(50%+116px)] hidden size-[520px] rounded-full bg-brand-900 opacity-55 md:block" aria-hidden />
-        <Header transparent />
-        <div className="container-page relative pb-16 md:pb-24">
-          <div className="max-w-[720px] pt-8 md:pt-[72px]">
-            <h1 className="font-display text-[40px] leading-[1.05] font-extrabold tracking-[-1.5px] text-white sm:text-[52px] md:text-[64px]">
-              Найдите путь, который вам по душе
-            </h1>
-            <p className="mt-6 max-w-[560px] text-[18px] leading-[1.5] text-on-dark-strong md:text-[20px]">
-              Подбирайте направления, сравнивайте туры и бронируйте поездку за несколько шагов.
-            </p>
-          </div>
-          <div className="pt-10 md:pt-14">
-            <SearchForm destinations={destinationNames()} />
+      <Header />
+      <section className="relative">
+        <div className="relative h-[400px] md:h-[500px]">
+          <Photo id="kolsai" sizes="100vw" priority />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/35 to-black/20" aria-hidden />
+          <div className="container-page relative flex h-full flex-col justify-end pb-28 text-white md:pb-36">
+            <h1 className="max-w-[18ch] text-[34px] leading-[1.08] font-bold tracking-[-0.8px] md:text-[52px]">Туры с вылетом из Алматы</h1>
+            <p className="mt-3 max-w-[52ch] text-[17px] text-white/95 md:text-[18px]">Море, горы и города в {destinations.length} направлениях. Даты, отель и полная цена видны до бронирования.</p>
           </div>
         </div>
+        <div className="container-page relative -mt-20 md:-mt-24"><SearchForm destinations={destinationNames()} /></div>
       </section>
 
       <main id="main">
-        <section className="container-page pt-16 md:pt-24" aria-labelledby="popular-title">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <h2 id="popular-title" className="text-[30px] leading-tight font-extrabold tracking-[-1px] text-ink md:text-[40px]">
-                Популярные направления
-              </h2>
-              <p className="pt-3 text-[16px] text-muted md:text-[18px]">Куда чаще всего отправляются наши путешественники</p>
-            </div>
-            <Link href="/destinations" className="shrink-0 text-[16px] font-semibold text-brand-700 hover:underline">
-              Все направления →
-            </Link>
+        <dl className="container-page grid gap-x-8 gap-y-2 pt-6 text-[15px] md:grid-cols-3">
+          {TERMS.map(([k, v]) => <div key={k} className="flex flex-wrap gap-x-2 border-l-2 border-cta pl-3"><dt className="font-semibold">{k}</dt><dd className="text-muted">{v}</dd></div>)}
+        </dl>
+
+        <section className="container-page pt-14 md:pt-20" aria-labelledby="dep">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="dep" className={h2}>Ближайшие вылеты</h2>
+            <Link href="/tours" className="font-semibold text-primary hover:underline">Весь каталог</Link>
           </div>
-          <div className="grid gap-4 pt-8 sm:grid-cols-2 md:gap-6 md:pt-10 lg:grid-cols-4">
-            {destinations.map((d) => <DestinationCard key={d.slug} destination={d} />)}
+          <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_340px]">
+            <DepartureBoard rows={departures} />
+            <Link href="/offers#budget" className="group relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-xl">
+              <Photo id="charyn" alt="" sizes="(min-width: 1024px) 340px, 100vw" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" aria-hidden />
+              <span className="relative p-5 text-white">
+                <span className="block text-[21px] leading-tight font-bold">До 200 000 ₸ за взрослого</span>
+                <span className="mt-1 block text-[15px] text-white/90">Вариантов: {cheap} — Чарын, Кольсай, Иссык-Куль</span>
+              </span>
+            </Link>
           </div>
         </section>
 
-        <section className="container-page pt-16 md:pt-24" aria-labelledby="why-title">
-          <h2 id="why-title" className="max-w-[640px] text-[30px] leading-tight font-extrabold tracking-[-1px] text-ink md:text-[40px]">
-            Почему планировать поездку с Тропой удобно
-          </h2>
-          <div className="grid gap-4 pt-8 md:gap-6 md:pt-10 lg:grid-cols-3">
-            {BENEFITS.map((b, i) => (
-              <div key={b.title} className="rounded-xl bg-white p-6 md:p-8">
-                <StepNumber n={i + 1} />
-                <h3 className="pt-6 text-[20px] font-bold text-ink md:text-[22px]">{b.title}</h3>
-                <p className="pt-2 text-[16px] leading-[1.6] text-muted">{b.text}</p>
-              </div>
+        <section className="container-page pt-14 md:pt-20" aria-labelledby="popular-title">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="popular-title" className={h2}>Популярные направления</h2>
+            <Link href="/destinations" className="font-semibold text-primary hover:underline">Все направления →</Link>
+          </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 md:auto-rows-[230px] md:grid-cols-4">
+            {destinations.slice(0, 6).map((d, i) => <DestinationCard key={d.slug} destination={d} className={MOSAIC[i]} sizes={i === 0 ? "(min-width: 768px) 600px, 100vw" : "(min-width: 768px) 600px, 50vw"} />)}
+          </div>
+        </section>
+
+        <section className="mt-14 border-y border-divider bg-card py-12 md:mt-20 md:py-16" aria-labelledby="season">
+          <div className="container-page">
+            <h2 id="season" className={h2}>Лучшие месяцы для поездки</h2>
+            <p className="mt-2 max-w-[60ch] text-muted">Закрашены месяцы с лучшей погодой. Текущий месяц выделен в шапке таблицы.</p>
+            <div className="mt-6"><SeasonCalendar destinations={destinations} month={month} /></div>
+          </div>
+        </section>
+
+        <section className="container-page pt-14 md:pt-20" aria-labelledby="hotels">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="hotels" className={h2}>Где вы будете жить</h2>
+              <p className="mt-2 text-muted">Проживание уже входит в цену тура</p>
+            </div>
+            <Link href="/hotels" className="font-semibold text-primary hover:underline">Все отели</Link>
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {[HOTELS[0], HOTELS[1], HOTELS[8]].map((h) => (
+              <HotelCard key={h.slug} hotel={h} place={destinations.find((d) => d.slug === h.destination)?.name ?? ""} price={Math.min(...h.tours.map((t) => getTour(t)?.price ?? Infinity))} />
             ))}
           </div>
         </section>
 
-        <section className="container-page pt-16 md:pt-24">
-          <div className="flex flex-col items-start gap-8 rounded-2xl bg-brand-900 p-8 md:flex-row md:items-center md:justify-between md:p-16">
-            <div className="max-w-[560px]">
-              <h2 className="text-[28px] leading-tight font-extrabold tracking-[-0.8px] text-white md:text-[36px]">
-                Готовы выбрать следующую поездку?
-              </h2>
-              <p className="pt-4 text-[17px] leading-[1.5] text-on-dark md:text-[18px]">
-                {user
-                  ? "Сохраняйте понравившиеся туры в избранное и следите за бронированиями в личном кабинете."
-                  : "Создайте аккаунт, сохраняйте понравившиеся туры и бронируйте в пару кликов."}
-              </p>
+        {!user && (
+          <section className="container-page pt-14 md:pt-20">
+            <div className="flex flex-col gap-4 border-t border-line pt-8 md:flex-row md:items-center md:justify-between">
+              <p className="max-w-[60ch] text-[17px]"><b>Сохраняйте туры и следите за бронями.</b> <span className="text-muted">В кабинете можно оплатить поездку, перенести даты или отменить её.</span></p>
+              <ButtonLink href="/register" variant="outline" size="lg">Создать аккаунт</ButtonLink>
             </div>
-            {user ? (
-              <ButtonLink href="/tours" variant="accent" size="lg">Смотреть туры</ButtonLink>
-            ) : (
-              <ButtonLink href="/register" variant="accent" size="lg">Создать аккаунт</ButtonLink>
-            )}
-          </div>
-        </section>
+          </section>
+        )}
       </main>
       <Footer />
     </>

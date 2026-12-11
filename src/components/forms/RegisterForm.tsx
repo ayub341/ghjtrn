@@ -33,7 +33,7 @@ export function RegisterForm({ next }: { next: string }) {
           name="terms"
           defaultChecked={v.terms === "on"}
           aria-invalid={e.terms ? true : undefined}
-          label={<span className="text-[15px] text-muted">Принимаю <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline">условия использования</Link></span>}
+          label={<span className="text-[15px] text-muted">Принимаю <Link href="/terms" target="_blank" className="font-semibold text-primary underline">условия использования</Link></span>}
         />
         {e.terms && <p className="text-[13px] font-medium text-danger" role="alert">{e.terms}</p>}
       </div>

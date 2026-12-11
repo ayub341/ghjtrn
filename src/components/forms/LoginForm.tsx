@@ -24,7 +24,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
         label="Пароль"
         name="password"
         error={e.password}
-        labelAside={<Link href="/forgot-password" className="text-[14px] font-semibold text-brand-700 hover:underline">Забыли пароль?</Link>}
+        labelAside={<Link href="/forgot-password" className="text-[14px] font-semibold text-primary hover:underline">Забыли пароль?</Link>}
       >
         {(p) => <PasswordInput {...p} name="password" autoComplete="current-password" placeholder="••••••••" required />}
       </Field>

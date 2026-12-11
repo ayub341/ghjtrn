@@ -26,7 +26,7 @@ const DEVICES = [
   { name: "Монитор 2K", width: 2560, height: 1440, mobile: false },
 ];
 
-const PUBLIC = ["/", "/tours", "/tours/tbilisi-kakheti", "/destinations", "/destinations/dubai", "/about", "/login", "/register", "/forgot-password", "/terms", "/mailbox"];
+const PUBLIC = ["/", "/tours", "/tours/tbilisi-kakheti", "/destinations", "/destinations/dubai", "/hotels", "/hotels/jumeirah-beach", "/offers", "/credits", "/about", "/login", "/register", "/forgot-password", "/terms", "/mailbox"];
 const PRIVATE = ["/booking/antalya-family", "/account", "/account/favorites", "/account/profile"];
 
 async function audit(page: Page, path: string, label: string) {

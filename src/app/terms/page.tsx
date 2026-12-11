@@ -17,7 +17,7 @@ export default function TermsPage() {
     <>
       <PageHero title="Условия использования" subtitle="Коротко и по делу" />
       <main id="main" className="container-page pt-10 pb-16 md:pt-14">
-        <div className="max-w-[760px] rounded-xl bg-white p-6 md:p-10">
+        <div className="max-w-[760px] rounded-xl bg-card p-6 md:p-10">
           {SECTIONS.map((s) => (
             <section key={s.title} className="border-b border-divider py-5 first:pt-0 last:border-0 last:pb-0">
               <h2 className="text-[20px] font-bold">{s.title}</h2>

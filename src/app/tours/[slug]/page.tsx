@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
-import { TravelArt } from "@/components/sections/TravelArt";
+import { Gallery } from "@/components/sections/Gallery";
+import { tourPhotos } from "@/lib/gallery";
+import { hotelOfTour } from "@/lib/hotels";
 import { TourCard } from "@/components/sections/TourCard";
 import { FavoriteButton } from "@/components/sections/FavoriteButton";
 import { BookingStarter } from "@/components/sections/BookingStarter";
@@ -29,6 +31,7 @@ export default async function TourPage({ params, searchParams }: Props) {
   const tour = getTour((await params).slug);
   if (!tour) notFound();
   const query = await searchParams;
+  const hotel = hotelOfTour(tour.slug);
   const user = await getCurrentUser();
   const favorites = favoriteIds(user?.id);
   const departures = upcomingDepartures(tour.weekday);
@@ -42,59 +45,53 @@ export default async function TourPage({ params, searchParams }: Props) {
     <>
       <Header />
       <main id="main" className="pb-16">
-        <div className="bg-brand-900 pb-28 md:pb-32">
-          <div className="container-page pt-2 md:pt-4">
-            <Link href="/tours" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-on-dark hover:text-white">
-              <ArrowLeftIcon className="size-4" /> Все туры
-            </Link>
-          </div>
-        </div>
-        <div className="container-page -mt-24 md:-mt-28">
-          <div className="relative h-[220px] overflow-hidden rounded-xl shadow-soft sm:h-[320px] md:h-[380px] md:rounded-2xl">
-            <TravelArt scene={tour.destination.scene} gradient={tour.destination.gradient} label={`Иллюстрация: ${tour.destination.name}`} />
-          </div>
+        <div className="container-page pt-4">
+          <Link href="/tours" className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-muted hover:text-ink">
+            <ArrowLeftIcon className="size-4" /> Все туры
+          </Link>
+          <div className="mt-2"><Gallery photos={tourPhotos(tour.slug, tour.destination.slug)} /></div>
 
           <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
             <article className="flex flex-col gap-6">
               <div>
-                <p className="text-[14px] font-semibold text-brand-700">{TOUR_TYPES[tour.type]}</p>
-                <h1 className="mt-2 text-[32px] leading-tight font-extrabold tracking-[-1px] text-ink md:text-[44px]">{tour.title}</h1>
+                <p className="text-[14px] font-semibold text-primary">{TOUR_TYPES[tour.type]}</p>
+                <h1 className="mt-2 text-[32px] leading-tight font-bold tracking-[-0.6px] text-ink md:text-[38px]">{tour.title}</h1>
                 <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted">
                   <li className="flex items-center gap-2">
-                    <PinIcon className="size-5 text-brand-700" />
-                    <Link href={`/destinations/${tour.destination.slug}`} className="hover:text-brand-700 hover:underline">
+                    <PinIcon className="size-5 text-primary" />
+                    <Link href={`/destinations/${tour.destination.slug}`} className="hover:text-primary hover:underline">
                       {tour.destination.name}, {tour.destination.country}
                     </Link>
                   </li>
-                  <li className="flex items-center gap-2"><MoonIcon className="size-5 text-brand-700" /> {nightsLabel(tour.nights)}</li>
-                  <li className="flex items-center gap-2"><CalendarIcon className="size-5 text-brand-700" /> вылеты по {WEEKDAYS[tour.weekday]}</li>
-                  <li className="flex items-center gap-2"><HotelIcon className="size-5 text-brand-700" /> {tour.hotel}</li>
+                  <li className="flex items-center gap-2"><MoonIcon className="size-5 text-primary" /> {nightsLabel(tour.nights)}</li>
+                  <li className="flex items-center gap-2"><CalendarIcon className="size-5 text-primary" /> вылеты по {WEEKDAYS[tour.weekday]}</li>
+                  <li className="flex items-center gap-2"><HotelIcon className="size-5 text-primary" /> {hotel ? <Link href={`/hotels/${hotel.slug}`} className="hover:text-primary hover:underline">{tour.hotel}</Link> : tour.hotel}</li>
                 </ul>
                 <div className="mt-5">
                   <FavoriteButton tourSlug={tour.slug} initial={favorites.has(tour.id)} title={tour.title} variant="inline" />
                 </div>
               </div>
 
-              <section className="rounded-xl bg-white p-6 md:p-8">
+              <section className="border-t border-divider pt-6">
                 <h2 className="text-[22px] font-bold">О туре</h2>
                 <p className="mt-3 text-[16px] leading-[1.6] text-muted">{tour.description}</p>
                 <h3 className="mt-6 text-[18px] font-bold">Что входит</h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {tour.includes.map((item) => (
-                    <li key={item} className="rounded-full bg-brand-100 px-4 py-2 text-[14px] font-semibold text-brand-900">{item}</li>
+                    <li key={item} className="rounded-md bg-primary-soft px-3 py-2 text-[14px] font-semibold text-primary-strong">{item}</li>
                   ))}
                 </ul>
                 <h3 className="mt-6 text-[18px] font-bold">Главное в поездке</h3>
                 <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                   {tour.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-3 text-[15px] text-ink">
-                      <CheckIcon className="mt-0.5 size-5 shrink-0 text-brand-700" /> {h}
+                      <CheckIcon className="mt-0.5 size-5 shrink-0 text-primary" /> {h}
                     </li>
                   ))}
                 </ul>
               </section>
 
-              <section className="rounded-xl bg-white p-6 md:p-8">
+              <section className="border-t border-divider pt-6">
                 <h2 className="text-[22px] font-bold">Программа</h2>
                 <ol className="mt-6 flex flex-col gap-6">
                   {tour.program.map((day, i) => (
@@ -110,9 +107,9 @@ export default async function TourPage({ params, searchParams }: Props) {
               </section>
             </article>
 
-            <aside id="booking" className="scroll-mt-6 rounded-xl bg-white p-6 shadow-soft lg:sticky lg:top-6 md:p-7">
+            <aside id="booking" className="scroll-mt-20 rounded-xl border border-divider bg-card p-6 shadow-soft lg:sticky lg:top-20 md:p-7">
               <p className="text-[14px] text-muted">Цена за взрослого</p>
-              <p className="font-display text-[30px] font-extrabold text-ink">{formatPrice(tour.price)}</p>
+              <p className="font-display text-[30px] font-bold text-ink">{formatPrice(tour.price)}</p>
               <div className="mt-5">
                 <BookingStarter slug={tour.slug} price={tour.price} departures={options} defaultDate={wanted} defaultAdults={adults} />
               </div>
@@ -123,7 +120,7 @@ export default async function TourPage({ params, searchParams }: Props) {
           </div>
 
           <section className="mt-16" aria-labelledby="similar">
-            <h2 id="similar" className="text-[28px] font-extrabold tracking-[-0.8px] md:text-[32px]">Похожие туры</h2>
+            <h2 id="similar" className="text-[28px] font-bold tracking-[-0.8px] md:text-[32px]">Похожие туры</h2>
             <div className="mt-6 flex flex-col gap-5">
               {similarTours(tour).map((t) => <TourCard key={t.id} tour={t} favorite={favorites.has(t.id)} />)}
             </div>

@@ -42,29 +42,29 @@ export function BookingItem({ b }: { b: BookingView }) {
 
   const badge = b.status === "cancelled"
     ? "bg-surface text-muted"
-    : b.paymentStatus === "paid" ? "bg-brand-100 text-brand-900" : "bg-accent-500/20 text-[#8a5a12]";
+    : b.paymentStatus === "paid" ? "bg-primary-soft text-primary-strong" : "bg-warn-bg text-warn";
 
   return (
-    <article className={cn("flex flex-col gap-5 rounded-xl bg-white p-4 md:flex-row md:p-5", b.status === "cancelled" && "opacity-75")} data-testid="booking-item">
-      <div className="h-[140px] shrink-0 overflow-hidden rounded-lg md:h-auto md:w-[200px]">{b.art}</div>
+    <article className={cn("flex flex-col gap-5 rounded-xl bg-card p-4 md:flex-row md:p-5", b.status === "cancelled" && "opacity-75")} data-testid="booking-item">
+      <div className="relative h-[140px] shrink-0 overflow-hidden rounded-lg md:h-auto md:w-[200px]">{b.art}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-display text-[15px] font-extrabold tracking-[1px]">{b.code}</span>
+          <span className="font-display text-[15px] font-bold tracking-[1px]">{b.code}</span>
           <span className={cn("rounded-full px-3 py-1 text-[13px] font-semibold", badge)} data-testid="booking-status">
             {b.status === "cancelled" ? b.statusLabel : b.paymentLabel}
           </span>
           {b.past && b.status === "confirmed" && <span className="rounded-full bg-surface px-3 py-1 text-[13px] font-semibold text-muted">поездка прошла</span>}
         </div>
         <h3 className="font-display text-[20px] font-bold">
-          <Link href={`/tours/${b.tourSlug}`} className="hover:text-brand-700">{b.title}</Link>
+          <Link href={`/tours/${b.tourSlug}`} className="hover:text-primary">{b.title}</Link>
         </h3>
         <p className="text-[15px] text-muted">{b.dates} · {b.travelers}</p>
-        <p className="font-display text-[20px] font-extrabold">{b.total}</p>
+        <p className="font-display text-[20px] font-bold">{b.total}</p>
 
         {feedback && <Alert tone={feedback.ok ? "success" : "error"}>{feedback.message}</Alert>}
 
         <div className="flex flex-wrap gap-2 pt-1">
-          <Link href={`/booking/confirmation/${b.code}`} className="inline-flex min-h-10 items-center rounded-md px-3 text-[14px] font-semibold text-brand-700 hover:bg-brand-100">
+          <Link href={`/booking/confirmation/${b.code}`} className="inline-flex min-h-10 items-center rounded-md px-3 text-[14px] font-semibold text-primary hover:bg-primary-soft">
             Подробнее
           </Link>
           {b.status === "confirmed" && b.paymentStatus === "pending" && !b.past && (

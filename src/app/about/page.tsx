@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/PageHero";
 import { Footer, CONTACTS } from "@/components/layout/Footer";
-import { StepNumber } from "@/components/ui/StepNumber";
 import { FeedbackForm } from "@/components/forms/FeedbackForm";
 import { MailIcon } from "@/components/icons";
 
@@ -27,12 +26,11 @@ export default function AboutPage() {
       <PageHero title="О сервисе" subtitle="Тропа помогает выбрать поездку и забронировать её без звонков и лишних вкладок" />
       <main id="main" className="container-page flex flex-col gap-16 pt-10 pb-16 md:pt-16 md:pb-20">
         <section aria-labelledby="how">
-          <h2 id="how" className="text-[30px] font-extrabold tracking-[-1px] md:text-[40px]">Как это работает</h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-4">
+          <h2 id="how" className="text-[24px] font-bold tracking-[-0.6px] md:text-[30px]">Как это работает</h2>
+          <ol className="mt-8 grid gap-x-8 gap-y-7 md:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-xl bg-white p-6 md:p-8">
-                <StepNumber n={i + 1} />
-                <h3 className="pt-6 text-[20px] font-bold">{s.title}</h3>
+              <li key={s.title} className="border-t-2 border-primary pt-4">
+                <h3 className="text-[18px] font-bold">{i + 1}. {s.title}</h3>
                 <p className="pt-2 text-[16px] leading-[1.6] text-muted">{s.text}</p>
               </li>
             ))}
@@ -40,13 +38,13 @@ export default function AboutPage() {
         </section>
 
         <section aria-labelledby="faq">
-          <h2 id="faq" className="text-[30px] font-extrabold tracking-[-1px] md:text-[40px]">Частые вопросы</h2>
-          <div className="mt-8 flex flex-col gap-3">
+          <h2 id="faq" className="text-[24px] font-bold tracking-[-0.6px] md:text-[30px]">Частые вопросы</h2>
+          <div className="mt-6 max-w-[820px] divide-y divide-divider border-y border-divider">
             {FAQ.map((f) => (
-              <details key={f.q} className="group rounded-xl bg-white px-6 py-5 md:px-8">
+              <details key={f.q} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[18px] font-bold [&::-webkit-details-marker]:hidden">
                   {f.q}
-                  <span className="text-[24px] text-brand-700 transition-transform group-open:rotate-45" aria-hidden>+</span>
+                  <span className="text-[24px] text-primary transition-transform group-open:rotate-45" aria-hidden>+</span>
                 </summary>
                 <p className="pt-3 text-[16px] leading-[1.6] text-muted">{f.a}</p>
               </details>
@@ -54,11 +52,11 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section aria-labelledby="contact" className="grid gap-8 rounded-2xl bg-white p-6 md:p-12 lg:grid-cols-[1fr_1.4fr]">
+        <section aria-labelledby="contact" className="grid gap-8 rounded-xl border border-divider bg-card p-6 md:p-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <h2 id="contact" className="text-[28px] font-extrabold tracking-[-0.8px] md:text-[36px]">Напишите нам</h2>
+            <h2 id="contact" className="text-[28px] font-bold tracking-[-0.8px] md:text-[30px]">Напишите нам</h2>
             <p className="mt-3 text-[16px] leading-[1.6] text-muted">Ответим на вопросы о турах и поможем выбрать направление.</p>
-            <a href={`mailto:${CONTACTS.email}`} className="mt-6 inline-flex items-center gap-3 font-semibold text-brand-700 hover:underline">
+            <a href={`mailto:${CONTACTS.email}`} className="mt-6 inline-flex items-center gap-3 font-semibold text-primary hover:underline">
               <MailIcon className="size-5" /> {CONTACTS.email}
             </a>
           </div>
