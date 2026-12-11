@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 
 /**
  * Фотография из public/photos: заполняет родителя (он должен быть relative).
- * next/image сам делает нужный размер, WebP и ленивую загрузку.
+ * next/image выбирает готовый WebP нужной ширины (scripts/photos.mjs) и грузит его лениво.
  */
 export function Photo({ id, sizes, className, priority, alt }: { id: PhotoId; sizes: string; className?: string; priority?: boolean; alt?: string }) {
   const p = PHOTOS[id];

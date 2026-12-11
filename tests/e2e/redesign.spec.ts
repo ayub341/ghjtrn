@@ -55,3 +55,18 @@ test("отели: фильтр по направлению, страница, г
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId("tour-card")).toHaveCount(1);
 });
+
+// Регрессия: посетитель ушёл, пока фото загружалось, — и оно больше не открывалось ни у кого
+test("фотографии: прерванная загрузка не ломает их для следующих посетителей", async ({ request, baseURL }) => {
+  const html = await (await request.get("/")).text();
+  const urls = [...new Set([...html.matchAll(/\/(?:photos-web|_next\/image)[^\s"]+/g)].map((m) => m[0].replaceAll("&amp;", "&")))];
+  expect(urls.length).toBeGreaterThan(20);
+  for (const delay of [1, 20, 100]) {
+    await Promise.all(urls.map((u) => fetch(baseURL + u, { signal: AbortSignal.timeout(delay) }).then((r) => r.arrayBuffer()).catch(() => null)));
+  }
+  for (const u of urls) {
+    const res = await request.get(u, { timeout: 5000 });
+    expect(res.status(), u).toBe(200);
+    expect(res.headers()["content-type"], u).toBe("image/webp");
+  }
+});
