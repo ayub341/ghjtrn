@@ -68,7 +68,7 @@ for (const d of DEVICES) {
     const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, isMobile: d.mobile, hasTouch: d.mobile, locale: "ru-RU" });
     const page = await context.newPage();
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("pageerror", (e) => !isAbortedPrefetch(e.message) && errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && !isAbortedPrefetch(m.text()) && errors.push(m.text()));
     for (const p of PUBLIC) await audit(page, p, d.name);
     await register(page);
