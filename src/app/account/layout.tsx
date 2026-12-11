@@ -10,10 +10,10 @@ export default async function AccountLayout({ children }: { children: React.Reac
   return (
     <>
       <PageHero title={`Здравствуйте, ${user.name}`} subtitle={user.email}>
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
           <AccountTabs />
           <form action={logoutAction}>
-            <button type="submit" className="min-h-11 rounded-full px-4 text-[15px] font-semibold text-on-dark hover:text-white hover:underline">
+            <button type="submit" className="min-h-11 rounded-md px-4 text-[15px] font-semibold text-muted hover:text-ink hover:underline">
               Выйти
             </button>
           </form>

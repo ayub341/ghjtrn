@@ -47,5 +47,6 @@ jobs:
         run: |
           docker run -d --name tropa -p 3000:3000 tropa
           for i in $(seq 1 30); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
-          curl -sf http://localhost:3000/tours | grep -q "Туры"
+          curl -sf http://localhost:3000/tours | grep -q "Туры" || { docker logs tropa; exit 1; }
+          curl -sfo /dev/null http://localhost:3000/photos-web/kolsai-1920.webp || { echo "Нет готовых фотографий"; exit 1; }
           docker logs tropa

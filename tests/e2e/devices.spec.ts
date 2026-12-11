@@ -26,7 +26,7 @@ const DEVICES = [
   { name: "Монитор 2K", width: 2560, height: 1440, mobile: false },
 ];
 
-const PUBLIC = ["/", "/tours", "/tours/tbilisi-kakheti", "/destinations", "/destinations/dubai", "/about", "/login", "/register", "/forgot-password", "/terms", "/mailbox"];
+const PUBLIC = ["/", "/tours", "/tours/tbilisi-kakheti", "/destinations", "/destinations/dubai", "/hotels", "/hotels/jumeirah-beach", "/offers", "/credits", "/about", "/login", "/register", "/forgot-password", "/terms", "/mailbox"];
 const PRIVATE = ["/booking/antalya-family", "/account", "/account/favorites", "/account/profile"];
 
 async function audit(page: Page, path: string, label: string) {
@@ -68,7 +68,7 @@ for (const d of DEVICES) {
     const context = await browser.newContext({ viewport: { width: d.width, height: d.height }, isMobile: d.mobile, hasTouch: d.mobile, locale: "ru-RU" });
     const page = await context.newPage();
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("pageerror", (e) => !isAbortedPrefetch(e.message) && errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && !isAbortedPrefetch(m.text()) && errors.push(m.text()));
     for (const p of PUBLIC) await audit(page, p, d.name);
     await register(page);

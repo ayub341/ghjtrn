@@ -22,6 +22,9 @@ ENV NODE_ENV=production \
     TROPA_DB_PATH=/app/data/tropa.db
 COPY --from=build /app/package.json /app/package-lock.json /app/next.config.ts ./
 COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/public ./public
+# Эти файлы читает next.config.ts при запуске
+COPY --from=build /app/src/lib/photo-widths.json /app/src/lib/image-loader.ts ./src/lib/
 COPY --from=build --chown=node:node /app/.next ./.next
 RUN mkdir -p /app/data && chown -R node:node /app/data
 USER node

@@ -11,7 +11,7 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
   const [state, action] = useActionState<FormState, FormData>(updateProfileAction, {});
   const e = state.errors ?? {};
   return (
-    <form action={action} noValidate className="flex flex-col gap-5 rounded-xl bg-white p-6 md:p-8">
+    <form action={action} noValidate className="flex flex-col gap-5 rounded-xl bg-card p-6 md:p-8">
       <h2 className="font-display text-[22px] font-bold">Личные данные</h2>
       {state.message && <Alert tone={state.ok ? "success" : "error"}>{state.message}</Alert>}
       <Field label="Имя" name="name" error={e.name}>
@@ -32,7 +32,7 @@ export function ChangePasswordForm() {
   const [state, action] = useActionState<FormState, FormData>(changePasswordAction, {});
   const e = state.errors ?? {};
   return (
-    <form action={action} noValidate className="flex flex-col gap-5 rounded-xl bg-white p-6 md:p-8">
+    <form action={action} noValidate className="flex flex-col gap-5 rounded-xl bg-card p-6 md:p-8">
       <h2 className="font-display text-[22px] font-bold">Смена пароля</h2>
       {state.message && <Alert tone={state.ok ? "success" : "error"}>{state.message}</Alert>}
       <Field label="Текущий пароль" name="current" error={e.current}>

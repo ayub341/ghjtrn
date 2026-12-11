@@ -8,3 +8,5 @@ figma-plugin
 *.md
 !README.md
 .env*
+
+public/photos-web

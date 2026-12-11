@@ -1,16 +1,18 @@
 import type { ReactNode } from "react";
 import { Header } from "./Header";
 
-/** Тёмная шапка страницы с заголовком — как блок «Туры / Подобрано под ваш запрос» в макете. */
+/** Шапка сайта + заголовок страницы. */
 export async function PageHero({ title, subtitle, children }: { title: ReactNode; subtitle?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="bg-brand-900">
+    <>
       <Header />
-      <div className="container-page pt-4 pb-10 md:pt-6 md:pb-14">
-        <h1 className="font-display text-[34px] leading-tight font-extrabold tracking-[-1px] text-white md:text-[44px]">{title}</h1>
-        {subtitle && <p className="mt-3 text-[16px] text-on-dark md:text-[18px]">{subtitle}</p>}
-        {children}
+      <div className="border-b border-divider bg-card">
+        <div className="container-page py-7 md:py-9">
+          <h1 className="text-[28px] leading-tight font-bold tracking-[-0.6px] md:text-[36px]">{title}</h1>
+          {subtitle && <p className="mt-2 max-w-[70ch] text-[16px] text-muted">{subtitle}</p>}
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

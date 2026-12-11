@@ -6,6 +6,8 @@ const env = { ...process.env, NEXT_TELEMETRY_DISABLED: "1" };
 const next = "node_modules/next/dist/bin/next";
 
 if (!process.env.E2E_SKIP_BUILD) {
+  const photos = spawnSync(process.execPath, ["scripts/photos.mjs"], { stdio: "inherit", env });
+  if (photos.status !== 0) process.exit(photos.status ?? 1);
   const build = spawnSync(process.execPath, [next, "build"], { stdio: "inherit", env });
   if (build.status !== 0) process.exit(build.status ?? 1);
 }

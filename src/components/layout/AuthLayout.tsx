@@ -1,29 +1,27 @@
 import type { ReactNode } from "react";
+import { Photo } from "@/components/ui/Photo";
 import { Logo } from "./Header";
+import { ThemeToggle } from "./ThemeToggle";
 
-/**
- * Раскладка страниц входа и регистрации из макета: слева бирюзовая панель
- * с оранжевым кругом, справа форма. На телефоне панель сворачивается в шапку.
- */
+/** Вход и регистрация: форма слева, фотография справа (на телефоне — только форма). */
 export function AuthLayout({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
-      <aside
-        className="relative overflow-hidden px-4 py-6 md:px-12 md:py-12 lg:sticky lg:top-0 lg:h-dvh lg:w-1/2"
-        style={{ backgroundImage: "linear-gradient(130deg, #0a4a4c 0%, #0b6e6e 60%, #3fa39a 100%)" }}
-      >
-        <div className="absolute -top-20 -right-20 size-44 rounded-full bg-accent-500 opacity-90 lg:top-auto lg:-right-[84px] lg:-bottom-[140px] lg:size-[440px]" aria-hidden />
-        <div className="relative flex h-full flex-col">
-          <Logo />
-          <div className="mt-8 max-w-[440px] lg:mt-auto">
-            <h2 className="font-display text-[28px] leading-[1.1] font-extrabold tracking-[-1px] text-white md:text-[44px]">{title}</h2>
-            <p className="mt-3 text-[16px] leading-[1.5] text-on-dark-strong md:mt-5 md:text-[18px]">{text}</p>
+    <div className="flex min-h-dvh bg-card">
+      <div className="flex min-w-0 flex-1 flex-col px-4 md:px-10">
+        <div className="flex h-16 items-center justify-between"><Logo /><ThemeToggle /></div>
+        <main id="main" className="flex flex-1 items-center justify-center py-8">
+          <div className="w-full max-w-[420px]">{children}</div>
+        </main>
+      </div>
+      <aside className="relative hidden w-[46%] lg:block">
+        <div className="sticky top-0 h-dvh">
+          <Photo id="kolsai" sizes="46vw" priority />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-10 pt-32 text-white">
+            <h2 className="text-[28px] font-bold">{title}</h2>
+            <p className="mt-2 max-w-[42ch] text-[16px] text-white/90">{text}</p>
           </div>
         </div>
       </aside>
-      <main className="flex flex-1 items-center justify-center px-4 py-10 md:px-8 md:py-12">
-        <div className="w-full max-w-[420px]">{children}</div>
-      </main>
     </div>
   );
 }

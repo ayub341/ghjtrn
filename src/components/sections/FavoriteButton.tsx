@@ -36,9 +36,9 @@ export function FavoriteButton({
       className={cn(
         "flex items-center justify-center gap-2 transition-colors",
         variant === "floating"
-          ? "size-11 rounded-full bg-white/95 text-brand-700 shadow-md hover:bg-white"
-          : "min-h-11 rounded-md border border-brand-700 bg-white px-4 font-semibold text-brand-700 hover:bg-brand-100",
-        favorite && "text-[#d9663f]",
+          ? "size-11 rounded-full bg-card text-primary shadow-md hover:bg-card"
+          : "min-h-11 rounded-md border border-primary bg-card px-4 font-semibold text-primary hover:bg-primary-soft",
+        favorite && "text-cta",
       )}
     >
       <HeartIcon className="size-5" filled={favorite} />

@@ -15,3 +15,6 @@ next-env.d.ts
 *.pem
 *.crt
 .tmp-*
+
+# Готовые размеры фотографий: создаёт scripts/photos.mjs
+/public/photos-web/

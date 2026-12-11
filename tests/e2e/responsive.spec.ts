@@ -12,7 +12,7 @@ for (const size of SIZES) {
   test(`без горизонтальной прокрутки и ошибок: ${size.name} ${size.width}px`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("pageerror", (e) => !isAbortedPrefetch(e.message) && errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && !isAbortedPrefetch(m.text()) && errors.push(m.text()));
     for (const path of PAGES) {
       await page.goto(path);
